@@ -120,6 +120,7 @@
                     <th rowspan="3"><img src="{{ asset('storage/logo/imarat.png') }}" height="100px" width="auto" />
                     </th>
                     <th colspan="4">
+                        <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="60px" width="auto" />
                         <h4>د افغانستان اسلامي امارت</h4>
                         <h4>د هلمند ولایت شاروالی</h4>
                         <h4>د شهرکونو د عوایدو تعرفه</h4>

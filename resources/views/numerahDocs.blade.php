@@ -119,7 +119,10 @@
                 <th>
                     <img src="{{ asset('storage/logo/imarat.png') }}" height="40px" width="auto" />
                 </th>
-                <th colspan="4">د هلال بارک هلمند ساختمانی شرکت </th>
+                <th colspan="4">
+                    <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="60px" width="auto" />
+                    <br />د هلال بارک هلمند ساختمانی شرکت
+                </th>
                 <th>
                     <img src="{{ asset('storage/logo/logo.png') }}" height="100px" width="auto" />
                 </th>

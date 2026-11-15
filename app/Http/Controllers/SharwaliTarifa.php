@@ -253,6 +253,12 @@ class SharwaliTarifa extends Controller
         $templateProcessor->setValue('job', $job);
         $this->setTemplateImage($templateProcessor, 'Customer_image', $filament->customer->Customer_image);
         $this->setTemplateImage($templateProcessor, 'responsable_image', $filament->customer->responsable_image);
+        $templateProcessor->setImageValue('system_logo', [
+            'path' => public_path('images/logo/omarzay-logo-stacked.png'),
+            'width' => 60,
+            'height' => 60,
+            'ratio' => true,
+        ]);
 
         $templateProcessor->setValue('responsable_name', $responsable_name);
         $templateProcessor->setValue('responsable_father_name', $responsable_father_name);
