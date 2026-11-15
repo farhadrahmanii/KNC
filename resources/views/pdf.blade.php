@@ -7,19 +7,14 @@
 
     <style>
         body {
+            direction: rtl;
+            text-align: center;
+            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-size: 12pt;
+        }
 
-            @font-face {
-                font-family: 'DejaVu Sans';
-                src: url('{{ public_path('fonts/DejaVuSans.ttf') }}') format('truetype');
-                font-weight: normal;
-                font-style: normal;
-            }
-
-            body {
-                font-family: 'DejaVu Sans';
-                direction: rtl;
-                text-align: center;
-            }
+        h3, h4, th, td, .footer, .title {
+            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
         }
 
         .container {
@@ -117,26 +112,24 @@
         <table>
             <thead>
                 <tr>
-                    <th rowspan="3"><img src="{{ asset('storage/logo/imarat.png') }}" height="100px" width="auto" />
+                    <th rowspan="3">
+                        <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="80px" width="auto" />
                     </th>
                     <th colspan="4">
-                        <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="60px" width="auto" />
                         <h4>د افغانستان اسلامي امارت</h4>
                         <h4>د هلمند ولایت شاروالی</h4>
                         <h4>د شهرکونو د عوایدو تعرفه</h4>
                     </th>
                     <th rowspan="3">
-                        <img src="{{ asset('storage/logo/logo.png') }}" height="100px" width="auto" />
+                        <img src="{{ storage_path('app/public/logo/logo.png') }}" height="80px" width="auto" />
                     </th>
-
-
                 </tr>
                 <tr>
                     <th>
                         شرکت نوم
                     </th>
                     <th colspan="3">
-                        هلال بارک هلمند ساختمانی شرکت
+                        عمرزی ګروپ
                     </th>
                 </tr>
                 <tr>
@@ -144,7 +137,7 @@
                         د شهرک نوم
                     </th>
                     <th colspan="3">
-                        د نوی غازی محمد ایوب خان مینه
+                        عمرزی ګروپ
                     </th>
                 </tr>
             </thead>
@@ -201,7 +194,7 @@
         </table>
         <br>
         <div class="footer">د تعرفی قیمت {{ $sharwali_tarifa_price }} افغانی</div>
-        <div class="footer">د هلال بارک هلمند ساختماني شرکت</div>
+        <div class="footer">عمرزی ګروپ</div>
     </div>
 </body>
 

@@ -5,19 +5,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style>
         body {
+            direction: rtl;
+            text-align: right;
+            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-size: 12pt;
+        }
 
-            @font-face {
-                font-family: 'DejaVu Sans';
-                src: url('{{ public_path('fonts/DejaVuSans.ttf') }}') format('truetype');
-                font-weight: normal;
-                font-style: normal;
-            }
-
-            body {
-                font-family: 'DejaVu Sans';
-                direction: rtl;
-                text-align: right;
-            }
+        th, td, .header, .sub-header, .footer, .section-header {
+            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
         }
 
         .styled-table {
@@ -109,7 +104,7 @@
                 <th colspan="6" class="header">د نمرو د پیرودلو سند</th>
             </tr>
             <tr>
-                <th colspan="6" class="sub-header">د نوی غازی محمد ایوب خان مینه</th>
+                <th colspan="6" class="sub-header">عمرزی ګروپ</th>
             </tr>
             <tr>
                 <th colspan="5" class="date-label" style="text-align:left">تاریخ</th>
@@ -117,14 +112,11 @@
             </tr>
             <tr>
                 <th>
-                    <img src="{{ asset('storage/logo/imarat.png') }}" height="40px" width="auto" />
+                    <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="80px" width="auto" />
                 </th>
-                <th colspan="4">
-                    <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="60px" width="auto" />
-                    <br />د هلال بارک هلمند ساختمانی شرکت
-                </th>
+                <th colspan="4">عمرزی ګروپ</th>
                 <th>
-                    <img src="{{ asset('storage/logo/logo.png') }}" height="100px" width="auto" />
+                    <img src="{{ storage_path('app/public/logo/logo.png') }}" height="80px" width="auto" />
                 </th>
             </tr>
             <hr />

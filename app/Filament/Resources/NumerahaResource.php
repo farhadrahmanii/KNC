@@ -12,6 +12,7 @@ use Filament\Forms\Components\Card;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Support\Enums\ActionSize;
 use Filament\Tables;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Enums\FiltersLayout;
@@ -65,7 +66,8 @@ class NumerahaResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class, // only if soft deleting is also active, otherwise it can be ommitted
                 ArchivableScope::class,
-            ]);
+            ])
+            ->with('sales');
     }
 
     public static function form(Form $form): Form
@@ -290,6 +292,33 @@ class NumerahaResource extends Resource
                 ]
             )
             ->actions([
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('downloadInvoice')
+                        ->label('تعرفه ترلاسه کړی')
+                        ->url(fn (Numeraha $record) => route('download.invoice', $record->sales->max('id')))
+                        ->icon('heroicon-o-printer')
+                        ->color('primary')
+                        ->requiresConfirmation(),
+                    Tables\Actions\Action::make('downloadSoldPdf')
+                        ->label('سند PDF فایل')
+                        ->url(fn (Numeraha $record) => route('download.soldDocs', $record->sales->max('id')))
+                        ->icon('heroicon-o-printer')
+                        ->color('success')
+                        ->requiresConfirmation(),
+                    Tables\Actions\Action::make('downloadSoldWord')
+                        ->label('سند  word فایل')
+                        ->url(fn (Numeraha $record) => route('download.word', $record->sales->max('id')))
+                        ->icon('heroicon-o-printer')
+                        ->color('success')
+                        ->requiresConfirmation(),
+                ])
+                    ->label('سند دنلوډ کړی')
+                    ->icon('heroicon-m-ellipsis-vertical')
+                    ->size(ActionSize::Small)
+                    ->color('primary')
+                    ->button()
+                    // shortcut: several sales on one plot print the latest sale, add a picker when that happens
+                    ->visible(fn (Numeraha $record): bool => $record->sales->isNotEmpty()),
                 Tables\Actions\ViewAction::make()
                     ->label('کتل'),
                 Tables\Actions\EditAction::make()

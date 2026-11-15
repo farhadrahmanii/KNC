@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Elibyy\TCPDF\Facades\TCPDF;
 use PhpOffice\PhpWord\TemplateProcessor;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use TCPDF_FONTS;
 
 class SharwaliTarifa extends Controller
 {
@@ -62,6 +63,7 @@ class SharwaliTarifa extends Controller
 
         // Add a page
         $pdf::AddPage();
+        $this->useSystemFont();
 
         // Render Blade template into HTML with data
         $html = view('pdf', compact(
@@ -155,9 +157,7 @@ class SharwaliTarifa extends Controller
 
         // Add a page
         $pdf::AddPage();
-        // $pdf->set_option('defaultFont', 'Courier');
-        // Set custom fonts
-        $pdf::SetFont('Courier', '', 12); // Use Times New Roman
+        $this->useSystemFont();
 
         // Render Blade template into HTML with data
         $html = view('numerahDocs', compact(
@@ -283,6 +283,31 @@ class SharwaliTarifa extends Controller
         $templateProcessor->saveAs($tempFile);
 
         return response()->download($tempFile, 'numerah_sold_document.docx')->deleteFileAfterSend(true);
+    }
+
+    private function useSystemFont(): void
+    {
+        $directory = storage_path('app/tcpdf-fonts').DIRECTORY_SEPARATOR;
+
+        if (! is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        // TCPDF ignores CSS @font-face, so the font has to be converted and set here.
+        $font = TCPDF_FONTS::addTTFfont(public_path('fonts/BahijHelveticaNeue-Roman.ttf'), 'TrueTypeUnicode', '', 32, $directory);
+
+        if ($font === false) {
+            abort(500, 'PDF font is missing.');
+        }
+
+        // Bahij has one weight; register it for <b>/<th> too or TCPDF fails looking for a bold file.
+        foreach (['', 'B', 'I', 'BI'] as $style) {
+            TCPDF::AddFont($font, $style, $directory.$font.'.php');
+        }
+
+        TCPDF::SetFont($font, '', 12);
+        // writeHTML falls back to Helvetica without this, which breaks Pashto glyphs.
+        TCPDF::setFontSubsetting(true);
     }
 
     protected function wordDocumentPath(): string
