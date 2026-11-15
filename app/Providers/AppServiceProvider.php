@@ -39,10 +39,15 @@ class AppServiceProvider extends ServiceProvider
         });
         Schema::defaultStringLength(191);
 
-        // nginx does not tell PHP the request came over HTTPS, so asset links
-        // would be http:// and the browser blocks them as mixed content.
+        // nginx terminates TLS and does not tell PHP. Asset links would be
+        // http://, and Livewire's signed upload URL would not match the
+        // request, so photos fail with "failed to upload".
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+
+            if ($this->app->bound('request')) {
+                $this->app['request']->server->set('HTTPS', 'on');
+            }
         }
     }
 }
