@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Settings\FooterSettings;
-use Filament\Forms;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -12,10 +11,16 @@ use Filament\Pages\SettingsPage;
 class ManageFooter extends SettingsPage
 {
     protected static ?string $navigationIcon = 'heroicon-m-cog';
+
     protected static ?string $navigationLabel = 'تظیمات';
     // protected static ?int $navigationSort = 9;
 
     protected static string $settings = FooterSettings::class;
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
 
     public function form(Form $form): Form
     {

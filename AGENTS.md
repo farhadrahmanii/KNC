@@ -55,7 +55,7 @@ Small edit        → AGENTS.md → edit → pint → manual check in /admin
 | **Income** (same sale model, money view) | `CustomerNumeraha` | `customer_numerahas` | `NumerahaIncomeResource` |
 | **Finance** (expenses and ledger rows) | `Finance` | `finances` | `FinanceResource` |
 | **Markets** | `Markets` | `markets` | `MarketsResource` |
-| **Employees** | `Employees` | `employees` | `EmployeesResource` |
+| **Employees** | `Employees` | `employees` | no resource (screen removed, table kept) |
 | **Users** | `User` | `users` | `UserResource` |
 | **Transactions** | `Transactions` | `transactions` | no resource |
 | **Sale documents** | — | — | `SharwaliTarifa` controller (PDF and Word) |

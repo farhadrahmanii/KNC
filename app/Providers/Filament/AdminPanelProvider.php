@@ -15,6 +15,7 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Guava\FilamentKnowledgeBase\KnowledgeBasePlugin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -22,11 +23,14 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin;
 use Joaopaulolndev\FilamentEditProfile\Pages\EditProfilePage;
 use pxlrbt\FilamentSpotlight\SpotlightPlugin;
 use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
+use TomatoPHP\FilamentSettingsHub\Facades\FilamentSettingsHub;
+use TomatoPHP\FilamentSettingsHub\Services\Contracts\SettingHold;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -126,7 +130,7 @@ class AdminPanelProvider extends PanelProvider
                 \Okeonline\FilamentArchivable\FilamentArchivablePlugin::make(),
                 SpotlightPlugin::make(),
                 FilamentSpatieLaravelBackupPlugin::make()
-                    // ->usingPage(Backups::class)
+                    ->usingPage(Backups::class)
                     ->usingPolingInterval('10s')
                     ->timeout(120),
                 \TomatoPHP\FilamentPWA\FilamentPWAPlugin::make(),
@@ -135,8 +139,36 @@ class AdminPanelProvider extends PanelProvider
                 KnowledgeBasePlugin::make(),
             ])
             ->databaseNotifications()
-            ->resources([
-                config('filament-logger.activity_resource'),
-            ])->font('Bahij Helvetica Neue', url: '/css/bahij-font.css', provider: LocalFontProvider::class);
+            ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
+                fn (): HtmlString => new HtmlString('<span class="hidden lg:block text-sm font-semibold text-gray-700 dark:text-gray-200">د عمرزی بڼ (ښارګوټی) د ډیټابیس آنلاین سیستم ته ښه راغلاست</span>'),
+            )
+            ->navigationGroups([
+                'د مشتریانو مدیریت',
+                'مالی مدیریت',
+                'ډیټابیس مدیریان',
+                'Settings',
+            ])
+            ->bootUsing(fn () => FilamentSettingsHub::register([
+                SettingHold::make()
+                    ->label('بیک اپ')
+                    ->icon('heroicon-o-cpu-chip')
+                    ->route('filament.admin.pages.backups')
+                    ->description('د ډیټابیس او فایلونو بیک اپ جوړول او ښکته کول')
+                    ->group('سیستم'),
+                SettingHold::make()
+                    ->label('د فعالیتونو راپور')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->route('filament.admin.resources.activity-logs.index')
+                    ->description('د کاروونکو د ټولو فعالیتونو لیست')
+                    ->group('سیستم'),
+                SettingHold::make()
+                    ->label('تظیمات')
+                    ->icon('heroicon-m-cog')
+                    ->route('filament.admin.pages.manage-footer')
+                    ->description('د فوټر متن او لینکونه')
+                    ->group('سیستم'),
+            ]))
+            ->font('Bahij Helvetica Neue', url: '/css/bahij-font.css', provider: LocalFontProvider::class);
     }
 }

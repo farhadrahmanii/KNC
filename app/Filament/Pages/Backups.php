@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use Illuminate\Contracts\Support\Htmlable;
 use ShuvroRoy\FilamentSpatieLaravelBackup\Pages\Backups as BaseBackups;
-use Illuminate\Support\HtmlString;
 
 class Backups extends BaseBackups
 {
@@ -13,6 +12,11 @@ class Backups extends BaseBackups
     public function getHeading(): string|Htmlable
     {
         return 'Application Backups';
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
     }
 
     // public static function getNavigationGroup(): ?string
