@@ -141,7 +141,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->databaseNotifications()
             ->renderHook(
-                PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
+                PanelsRenderHook::TOPBAR_START,
                 fn (): HtmlString => new HtmlString('<span class="hidden lg:block text-sm font-semibold text-gray-700 dark:text-gray-200">د عمرزی بڼ (ښارګوټی) د ډیټابیس سیستم ته ښه راغلاست</span>'),
             )
             ->navigationGroups([
