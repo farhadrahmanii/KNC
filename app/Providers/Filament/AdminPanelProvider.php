@@ -3,8 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Backups;
-use App\Models\Numeraha;
-use Awcodes\FilamentBadgeableColumn\Components\Badge;
+use App\Support\PlotSidebarCounts;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -69,10 +68,10 @@ class AdminPanelProvider extends PanelProvider
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.numerahas.index'))
                     ->url(fn (): string => url('admin/numerahas?tableFilters[%D9%BE%D9%84%D9%88%D8%B1%D9%84%20%D8%B4%D9%88%DB%8C%20%D9%86%D9%85%D8%B1%DB%8C%20(%DA%81%D9%85%DA%A9%DB%8C)][value]=1'))
                     ->sort(2)
-                    ->badge(function () {
-                        // Replace the following with the actual logic to get the badge count
-                        return Numeraha::query()->whereHas('customers')->count();
+                    ->badge(function (): ?string {
+                        $counts = PlotSidebarCounts::read();
 
+                        return $counts === null ? null : (string) $counts['sold'];
                     }),
                 NavigationItem::make('remaining_numeraha')
                     ->icon('heroicon-o-map')
@@ -80,8 +79,10 @@ class AdminPanelProvider extends PanelProvider
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.numerahas.index'))
                     ->url(fn (): string => url('admin/numerahas?tableFilters[%D9%BE%D9%84%D9%88%D8%B1%D9%84%20%D8%B4%D9%88%DB%8C%20%D9%86%D9%85%D8%B1%DB%8C%20(%DA%81%D9%85%DA%A9%DB%8C)][value]=0'))
                     ->sort(3)
-                    ->badge(function () {
-                        return Numeraha::query()->whereDoesntHave('customers')->count();
+                    ->badge(function (): ?string {
+                        $counts = PlotSidebarCounts::read();
+
+                        return $counts === null ? null : (string) $counts['unsold'];
                     }),
             ])
             ->pages([

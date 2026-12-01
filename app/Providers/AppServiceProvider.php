@@ -2,12 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\CustomerNumeraha;
+use App\Models\Numeraha;
+use App\Support\PlotSidebarCounts;
 use BezhanSalleh\FilamentLanguageSwitch\LanguageSwitch;
 use Filament\FontProviders\LocalFontProvider;
 use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -49,5 +54,43 @@ class AppServiceProvider extends ServiceProvider
                 $this->app['request']->server->set('HTTPS', 'on');
             }
         }
+
+        $this->listenForPlotSidebarCounts();
+    }
+
+    private function listenForPlotSidebarCounts(): void
+    {
+        $refresh = function (): void {
+            if (PlotSidebarCounts::isPaused()) {
+                return;
+            }
+
+            try {
+                DB::afterCommit(static function (): void {
+                    PlotSidebarCounts::rebuild();
+                });
+            } catch (Throwable) {
+                // A missed recount must not undo the plot or the sale.
+            }
+        };
+
+        Numeraha::saved(function (Numeraha $numeraha) use ($refresh): void {
+            if ($numeraha->wasRecentlyCreated || $numeraha->wasChanged('archived_at')) {
+                $refresh();
+            }
+        });
+
+        // archive() writes archived_at with a query, so saved does not run.
+        Numeraha::archived(function () use ($refresh): void {
+            $refresh();
+        });
+
+        CustomerNumeraha::saved(function () use ($refresh): void {
+            $refresh();
+        });
+
+        CustomerNumeraha::deleted(function () use ($refresh): void {
+            $refresh();
+        });
     }
 }
