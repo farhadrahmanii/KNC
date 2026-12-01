@@ -17,7 +17,7 @@ class ListNumerahas extends ListRecords
     {
         return [
             Actions\ViewAction::make()
-                ->label('د مشتریانو لیست')
+                ->label('دپیرودونکو لیست')
                 ->url('customers')
                 ->color('success'),
             Actions\ViewAction::make()

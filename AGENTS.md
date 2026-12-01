@@ -122,7 +122,7 @@ routes/
 
 - A new screen is a resource in `app/Filament/Resources`. The panel discovers resources, pages, and widgets. Do not register routes by hand.
 - Write every label in **Pashto** on the component with `->label(...)`. Forms are not translated through lang files.
-- Navigation groups in use: `د مشتریانو مدیریت`, `مالی مدیریت`, `ډیټابیس مدیریان`. Reuse one before inventing a new group.
+- Navigation groups in use: `دپیرودونکو مدیریت`, `مالی مدیریت`, `ډیټابیس مدیریان`. Reuse one before inventing a new group.
 - Standard table actions: `ViewAction` labelled `کتل`, `EditAction` labelled `بدلون`. Bulk delete is commented out on purpose. Do not turn it back on without approval.
 - Layout: `Card` plus `Grid` inside a 12-column form, with `->columnSpan(...)` splitting the form into a main column and a side column.
 

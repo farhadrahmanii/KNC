@@ -20,8 +20,8 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('مشتریان', Customers::count())
-                ->description('ټولټال مشتریان په سیستم کې')
+            Stat::make('پیرودونکی', Customers::count())
+                ->description('ټولټالپیرودونکی په سیستم کې')
                 ->descriptionIcon('heroicon-o-users')
                 ->chart([1, 9, 5, 4, 7, 6, 7, 3, 9, 7, 1, 0])
                 ->color('success'),

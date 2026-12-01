@@ -60,7 +60,7 @@ class FinanceResource extends Resource
                             JS))
                             ->maxLength(12)
                             ->prefixIcon('heroicon-o-phone')
-                            ->label('د پلورونکی تلفن نمبر'),
+                            ->label('د پلورونکی د اړیکو شمیری'),
                         Forms\Components\Select::make('user_id')
                             ->relationship('user', 'name')
                             ->label('مصرف کوونکی')

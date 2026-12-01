@@ -5,7 +5,7 @@
                 <div class="col-auto">
                     <h6 class="mb-0">ټولی ځمکی</h6>
                 </div>
-                <div class="col-auto d-flex"><a class="btn btn-link btn-sm me-2" href="#!">اضافه معلومات</a>
+                <div class="col-auto d-flex"><a class="btn btn-link btn-sm me-2" href="#!">اضافی معلومات</a>
                     <div class="dropdown font-sans-serif btn-reveal-trigger"><button
                             class="btn btn-link text-600 btn-sm dropdown-toggle dropdown-caret-none btn-reveal"
                             type="button" id="dropdown-top-products" data-bs-toggle="dropdown" data-boundary="viewport"

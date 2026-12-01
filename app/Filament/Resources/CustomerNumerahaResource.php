@@ -2,46 +2,44 @@
 
 namespace App\Filament\Resources;
 
-use Filament\Forms;
-use Filament\Tables;
-use Filament\Forms\Set;
-use App\Models\Numeraha;
-use Filament\Forms\Form;
-use App\Models\Customers;
-use Filament\Tables\Table;
-use Filament\Support\RawJs;
-use Illuminate\Support\Str;
-use App\Models\CustomerNumeraha;
-use Filament\Resources\Resource;
-use Illuminate\Support\HtmlString;
-use Filament\Forms\Components\Card;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Select;
-use Filament\Support\Enums\ActionSize;
-use Filament\Forms\Components\Repeater;
-use Filament\Tables\Columns\TextColumn;
-use Illuminate\Support\Facades\Storage;
-use Filament\Forms\Components\TextInput;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Forms\Components\FileUpload;
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Forms\Components\Placeholder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\CustomerNumerahaResource\Pages;
-use App\Filament\Resources\CustomerNumerahaResource\RelationManagers;
-use App\Filament\Resources\CustomerNumerahaResource\RelationManagers\CustomersRelationManager;
+use App\Models\CustomerNumeraha;
+use App\Models\Customers;
+use App\Models\Numeraha;
+use Filament\Forms;
+use Filament\Forms\Components\Card;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Forms\Set;
+use Filament\Resources\Resource;
+use Filament\Support\Enums\ActionSize;
+use Filament\Support\RawJs;
+use Filament\Tables;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 class CustomerNumerahaResource extends Resource
 {
     protected static ?string $model = CustomerNumeraha::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-arrow-path-rounded-square';
 
     // protected static ?string $navigationGroup = "د نمرو (ځمکو) مدیریت";
 
     protected static ?string $navigationLabel = 'د نمرو د پلورلو برخه';
+
     protected static ?int $navigationSort = 4;
+
     protected static ?string $recordTitleAttribute = 'customer_id';
+
     public static ?string $label = 'نمری (ځمکی) پلورل';
+
     // public static function getNavigationBadge(): ?string
     // {
     //     return static::getModel()::count();
@@ -58,6 +56,7 @@ class CustomerNumerahaResource extends Resource
 
         $model->save();
     }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -77,11 +76,11 @@ class CustomerNumerahaResource extends Resource
                                 // Check for both ID and name
                                 return Customers::query()
                                     ->where('id', $searchById) // Exact match for ID
-                                    ->orWhere('name', 'like', '%' . $search . '%') // Partial match for name
+                                    ->orWhere('name', 'like', '%'.$search.'%') // Partial match for name
                                     ->limit(50)
                                     ->pluck('name', 'id'); // Fetch names and IDs
                             })
-                            ->getOptionLabelUsing(fn($value) => Customers::find($value)?->name)
+                            ->getOptionLabelUsing(fn ($value) => Customers::find($value)?->name)
                             ->required()
                             ->dehydrated()
                             ->createOptionForm([
@@ -170,12 +169,12 @@ class CustomerNumerahaResource extends Resource
                                             ->prefixIcon('heroicon-o-user')
                                             ->maxLength(191),
                                         TextInput::make('mobile_number')
-                                            ->label('تلفن نمبر')
+                                            ->label('د اړیکو شمیری')
                                             ->prefixIcon('heroicon-o-phone')
                                             ->numeric()
                                             ->placeholder(' 234 5678 071')
                                             ->extraAttributes([
-                                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });'
+                                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
                                             ])
                                             // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
                                             ->mask(RawJs::make(<<<'JS'
@@ -192,9 +191,9 @@ class CustomerNumerahaResource extends Resource
                                             ->placeholder('تذکره نمبر')
                                             ->prefixIcon('heroicon-o-identification')
                                             ->maxLength(191),
-                                    ])->columnSpan(6)
+                                    ])->columnSpan(6),
                                 ])->columns(12),
-
+                                CustomersResource::responsableSection(),
                             ]),
                         Select::make('numeraha_id')
                             ->label('نمره (ځمکه)')
@@ -228,12 +227,10 @@ class CustomerNumerahaResource extends Resource
                                         $set('numeraha_details', null);
                                     }
                                     // The Numerah Details fetcing is finished -------------------------------------------------------------------------------------------
-                    
-
 
                                     // Initially disable createOptionForm
                                     // $set('can_create_option', false);
-                    
+
                                     // if ($numeraha) {
                                     //     // Check if any of the specified fields are empty
                                     //     if (empty($numeraha->north) || empty($numeraha->south) || empty($numeraha->east) || empty($numeraha->west)) {
@@ -269,7 +266,7 @@ class CustomerNumerahaResource extends Resource
                         ->content(function ($get) {
                             $numeraha = $get('numeraha_details');
 
-                            if (!$numeraha) {
+                            if (! $numeraha) {
                                 return new HtmlString('<p>هیڅ معلومات موجود ندي</p>');
                             }
 
@@ -286,11 +283,11 @@ class CustomerNumerahaResource extends Resource
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="px-4 py-2 border-b">' . $numeraha['id'] . '</td>
-                        <td class="px-4 py-2 border-b">' . $numeraha['north'] . '</td>
-                        <td class="px-4 py-2 border-b">' . $numeraha['south'] . '</td>
-                        <td class="px-4 py-2 border-b">' . $numeraha['east'] . '</td>
-                        <td class="px-4 py-2 border-b">' . $numeraha['west'] . '</td>
+                        <td class="px-4 py-2 border-b">'.$numeraha['id'].'</td>
+                        <td class="px-4 py-2 border-b">'.$numeraha['north'].'</td>
+                        <td class="px-4 py-2 border-b">'.$numeraha['south'].'</td>
+                        <td class="px-4 py-2 border-b">'.$numeraha['east'].'</td>
+                        <td class="px-4 py-2 border-b">'.$numeraha['west'].'</td>
                     </tr>
                 </tbody>
             </table>';
@@ -298,7 +295,7 @@ class CustomerNumerahaResource extends Resource
                             return new HtmlString($details);
                         }),
                     Placeholder::make('customer_names')
-                        ->label('ددی ځمکی مشتریان')
+                        ->label('ددی ځمکیپیرودونکی')
                         ->content(function ($get, $record) {
                             $customers = $get('customer_list');
 
@@ -316,18 +313,19 @@ class CustomerNumerahaResource extends Resource
 
                             foreach ($customers as $customer) {
                                 $table .= '<tr>';
-                                $table .= '<td class="px-4 py-2 border-b">' . $customer['id'] . '</td>';
-                                $table .= '<td class="px-4 py-2 border-b">' . $customer['tazkira'] . '</td>';
-                                $table .= '<td class="px-4 py-2 border-b">' . $customer['name'] . '</td>';
+                                $table .= '<td class="px-4 py-2 border-b">'.$customer['id'].'</td>';
+                                $table .= '<td class="px-4 py-2 border-b">'.$customer['tazkira'].'</td>';
+                                $table .= '<td class="px-4 py-2 border-b">'.$customer['name'].'</td>';
                                 $table .= '</tr>';
                             }
 
                             $table .= '</tbody></table>';
+
                             return new HtmlString($table); // Use HtmlString to render the content as HTML
                         }),
                     Forms\Components\RichEditor::make('remarks')
-                        ->label('اضافه معلومات')
-                        ->placeholder('د ځمکی په باره که اضافه معلومات مو دلته اضافه کړی')
+                        ->label('اضافی معلومات')
+                        ->placeholder('د ځمکی په باره که اضافی معلومات مو دلته اضافه کړی')
                         ->maxLength(191),
                 ])->columnSpan(8),
                 Card::make()->schema([
@@ -343,7 +341,7 @@ class CustomerNumerahaResource extends Resource
                         ->maxFiles(5)
                         ->acceptedFileTypes(['application/pdf', 'image/*'])
                         ->label('د ځمکی اسناد')
-                        ->default(fn($record) => $record ? $record->multipleDocs : null), // <-- Load existing files here
+                        ->default(fn ($record) => $record ? $record->multipleDocs : null), // <-- Load existing files here
                 ])->columnSpan(4),
                 Card::make()->schema([
                     Forms\Components\Grid::make()->schema([
@@ -354,8 +352,8 @@ class CustomerNumerahaResource extends Resource
                             ->required()
                             ->dehydrated()
                             ->prefixIcon('heroicon-o-banknotes')->extraAttributes([
-                                    'x-ref' => 'total_price', // Reference for Alpine.js
-                                ]),
+                                'x-ref' => 'total_price', // Reference for Alpine.js
+                            ]),
                         Forms\Components\TextInput::make('first_phase')
                             ->label('لمړی قسط')
                             ->numeric()
@@ -439,21 +437,22 @@ class CustomerNumerahaResource extends Resource
                             ->label('باقی پیسی')
                             ->content(function ($get) {
                                 // badge is started here
-                    
+
                                 // Logic to return content with a badge
-                    
+
                                 $payed_price = $get('payed_price') ?? 0;
                                 $total_price = $get('total_price') ?? 0;
 
-                                if (!is_numeric($payed_price) || !is_numeric($total_price)) {
+                                if (! is_numeric($payed_price) || ! is_numeric($total_price)) {
                                     return new HtmlString('<p style="color:red;border:2px solid red; padding:3px;border-radius:10px"><strong>مهربانی وکړی یوازې عددي ارزښتونه اضافه کړی!</strong></p>');
-                                } else if ($payed_price <= 0 || $total_price <= 0) {
+                                } elseif ($payed_price <= 0 || $total_price <= 0) {
                                     return new HtmlString('<p style="color:red;border:2px solid red; padding:3px;border-radius:10px"><strong>مهربانی وکړی د 1 څخه جګ عدد انتخاب کړی!</strong></p>');
-                                } else if ($payed_price > $total_price) {
+                                } elseif ($payed_price > $total_price) {
 
                                     return new HtmlString('<p style="color:red;border:2px solid red; padding:3px;border-radius:10px"><strong>رسید پیسی باید د مجمعی پیسو څخه کم!</strong></p>');
                                 }
                                 $due_amount = $total_price - $payed_price;
+
                                 return $due_amount;
                             }),
                     ])->columns(3),
@@ -471,6 +470,7 @@ class CustomerNumerahaResource extends Resource
                 ]),
             ])->columns(12);
     }
+
     private static function updatePayedPrice($state, $get, $set, $phase)
     {
         $newValue = is_numeric($state) ? (float) $state : 0;
@@ -514,7 +514,7 @@ class CustomerNumerahaResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('remarks')
                     ->toggleable()
-                    ->label('اضافه معلومات')
+                    ->label('اضافی معلومات')
                     ->searchable()
                     ->html(),
                 TextColumn::make('created_at')
@@ -543,20 +543,19 @@ class CustomerNumerahaResource extends Resource
                 \Filament\Tables\Actions\ActionGroup::make([
                     Tables\Actions\Action::make('downloadInvoice')
                         ->label('تعرفه ترلاسه کړی')
-                        ->url(fn(CustomerNumeraha $record) => route('download.invoice', $record)) // Use route to generate URL
+                        ->url(fn (CustomerNumeraha $record) => route('download.invoice', $record)) // Use route to generate URL
                         ->icon('heroicon-o-printer')
                         ->color('primary')
-                        ->requiresConfirmation()
-                    ,
+                        ->requiresConfirmation(),
                     Tables\Actions\Action::make('downloadsoldDocs')
                         ->label('سند PDF فایل')
-                        ->url(fn(CustomerNumeraha $record) => route('download.soldDocs', $record)) // Use route to generate URL
+                        ->url(fn (CustomerNumeraha $record) => route('download.soldDocs', $record)) // Use route to generate URL
                         ->icon(icon: 'heroicon-o-printer')
                         ->color('success')
                         ->requiresConfirmation(),
                     Tables\Actions\Action::make('downloadsoldDocs')
                         ->label('سند  word فایل')
-                        ->url(fn(CustomerNumeraha $record) => route('download.word', $record)) // Use route to generate URL
+                        ->url(fn (CustomerNumeraha $record) => route('download.word', $record)) // Use route to generate URL
                         ->icon(icon: 'heroicon-o-printer')
                         ->color('success')
                         ->requiresConfirmation(),
@@ -564,7 +563,7 @@ class CustomerNumerahaResource extends Resource
                     ->icon('heroicon-m-ellipsis-vertical')
                     ->size(ActionSize::Small)
                     ->color('primary')
-                    ->button()
+                    ->button(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

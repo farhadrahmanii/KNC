@@ -18,7 +18,7 @@ This is the whole back office. Staff manage plots, customers, sales, and money h
 
 - Put a new screen in `app/Filament/Resources`. The panel discovers it. You do not add a route by hand.
 - Write field labels in Pashto on the component with `->label(...)`. A lang file does not translate these forms.
-- Navigation groups already in use: `د مشتریانو مدیریت`, `مالی مدیریت`, and `ډیټابیس مدیریان`.
+- Navigation groups already in use: `دپیرودونکو مدیریت`, `مالی مدیریت`, and `ډیټابیس مدیریان`.
 - A plot is `Numeraha`. A sale is `CustomerNumeraha`. The income screen reuses the sale model on purpose.
 - `Numeraha` uses the archive trait. The list query turns the archive scope off so the archive filter can show hidden rows too.
 - Plot boundaries are `north`, `south`, `east`, and `west`. The type field is `numera_type`. The public code is `numera_id`.

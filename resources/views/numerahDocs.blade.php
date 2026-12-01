@@ -155,7 +155,7 @@
                 <td colspan="4">{{$tazkira }}</td>
             </tr>
             <tr>
-                <td>وظیفه</td>
+                <td>دنده</td>
                 <td colspan="4">{{$job }}</td>
             </tr>
             <tr>

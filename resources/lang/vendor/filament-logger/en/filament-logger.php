@@ -16,7 +16,7 @@ return [
     'resource.label.user' => 'مسول کس',
     'resource.label.subject' => 'موضوع',
     'resource.label.subject_type' => 'موضوع نوعه',
-    'resource.label.description' => 'اضافه معلومات',
+    'resource.label.description' => 'اضافی معلومات',
     'resource.label.type' => 'نوعه',
     'resource.label.event' => 'پیښه',
     'resource.label.logged_at' => 'د سیستم څخه وتلی په',

@@ -1,48 +1,48 @@
 <?php
 
 namespace App\Filament\Resources;
+
 use App\Filament\Resources\CustomersResource\Pages;
+use App\filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
 use App\Models\Customers;
+use Awcodes\FilamentBadgeableColumn\Components\Badge;
+use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
 use Filament\Forms;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Card;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Table;
-
-
-use Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Tables\Filters\Filter;
-use App\filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
 use Filament\Support\RawJs;
-use Awcodes\FilamentBadgeableColumn\Components\Badge;
-use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
+use Filament\Tables;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
 class CustomersResource extends Resource
 {
     protected static ?string $model = Customers::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
 
-    protected static ?string $navigationGroup = "د مشتریانو مدیریت";
+    protected static ?string $navigationGroup = 'دپیرودونکو مدیریت';
 
-    protected static ?string $navigationLabel = 'مشتریان لیست';
+    protected static ?string $navigationLabel = 'پیرودونکی لیست';
 
     public static ?string $label = 'مـشتریان';
+
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::count();
     }
 
     protected static ?string $recordTitleAttribute = 'name';
+
     protected static ?int $navigationSort = 7;
+
     public static function form(Form $form): Form
     {
         return $form
@@ -62,8 +62,8 @@ class CustomersResource extends Resource
                             ->prefixIcon('heroicon-o-user')
                             ->maxLength(191),
                         TextInput::make('job')
-                            ->label('وظیفه')
-                            ->placeholder('وظیفه')
+                            ->label('دنده')
+                            ->placeholder('دنده')
                             ->prefixIcon('heroicon-o-identification')
                             ->maxLength(191),
                         Select::make('province')
@@ -103,7 +103,7 @@ class CustomersResource extends Resource
                             ->label('کلی')
                             ->placeholder('کلی')
                             ->prefixIcon('heroicon-m-map-pin')
-                            ->maxLength(191)
+                            ->maxLength(191),
                     ])->columnSpan(6),
                     Grid::make()->schema([
                         TextInput::make('grand_father_name')
@@ -112,12 +112,12 @@ class CustomersResource extends Resource
                             ->prefixIcon('heroicon-o-user')
                             ->maxLength(191),
                         TextInput::make('mobile_number')
-                            ->label('تلفن نمبر')
+                            ->label('د اړیکو شمیری')
                             ->prefixIcon('heroicon-o-phone')
                             ->numeric()
                             ->placeholder(' 234 5678 071')
                             ->extraAttributes([
-                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });'
+                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
                             ])
                             // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
                             ->mask(RawJs::make(<<<'JS'
@@ -139,11 +139,85 @@ class CustomersResource extends Resource
                             ->previewable()
                             ->required()
                             ->label('د مشتری تصویر'),
-                    ])->columnSpan(6)
+                    ])->columnSpan(6),
                 ])->columns(12),
-
+                static::responsableSection(),
             ]);
     }
+
+    public static function responsableSection(): Section
+    {
+        return Section::make('د مسئول (خپلوان) معلومات')
+            ->collapsible()
+            ->schema([
+                Grid::make()->schema([
+                    TextInput::make('responsable_name')
+                        ->label('نوم')
+                        ->placeholder('نوم')
+                        ->prefixIcon('heroicon-o-user')
+                        ->maxLength(191),
+                    TextInput::make('responsable_father_name')
+                        ->label('د پلار نوم')
+                        ->placeholder('د پلار نوم')
+                        ->prefixIcon('heroicon-o-user')
+                        ->maxLength(191),
+                    TextInput::make('responsable_job')
+                        ->label('دنده')
+                        ->placeholder('دنده')
+                        ->prefixIcon('heroicon-o-identification')
+                        ->maxLength(191),
+                    Select::make('responsable_province')
+                        ->label('ولایت')
+                        ->placeholder('ولایت انتخاب کړی.')
+                        ->prefixIcon('heroicon-m-globe-alt')
+                        ->options(array_combine(static::PROVINCES, static::PROVINCES)),
+                    TextInput::make('responsable_village')
+                        ->label('کلی')
+                        ->placeholder('کلی')
+                        ->prefixIcon('heroicon-m-map-pin')
+                        ->maxLength(191),
+                ])->columnSpan(6),
+                Grid::make()->schema([
+                    TextInput::make('responsable_grand_father_name')
+                        ->label('د نیکه نوم')
+                        ->placeholder('د نیکه نوم')
+                        ->prefixIcon('heroicon-o-user')
+                        ->maxLength(191),
+                    TextInput::make('responsable_mobile_number')
+                        ->label('د اړیکو شمیری')
+                        ->prefixIcon('heroicon-o-phone')
+                        ->numeric()
+                        ->placeholder(' 234 5678 071')
+                        ->extraAttributes([
+                            'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
+                        ])
+                        ->mask(RawJs::make(<<<'JS'
+                                $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
+                        JS))
+                        ->maxLength(12),
+                    TextInput::make('responsable_tazkira')
+                        ->label('تذکره نمبر')
+                        ->placeholder('تذکره نمبر')
+                        ->prefixIcon('heroicon-o-identification')
+                        ->maxLength(191),
+                    FileUpload::make('responsable_image')
+                        ->directory('Customers_images')
+                        ->preserveFilenames()
+                        ->downloadable()
+                        ->openable()
+                        ->previewable()
+                        ->image()
+                        ->uploadingMessage('د مسئول عکس د اپلوډ په حال کی دی...')
+                        ->label('د مسئول تصویر'),
+                ])->columnSpan(6),
+            ])->columns(12);
+    }
+
+    private const PROVINCES = [
+        'بلخ', 'بامیان', 'بادغیس', 'بدخشان', 'بغلان', 'دایکندی', 'فراه', 'فاریاب', 'غزنی', 'غور', 'هلمند', 'هرات',
+        'جوزجان', 'کابل', 'قندهار', 'کاپیسا', 'کندز', 'خوست', 'کنر', 'لغمان', 'لوگر', 'ننگرهار', 'نیمروز', 'نورستان',
+        'پنجشیر', 'پروان', 'سمنگان', 'سرپل', 'تخار', 'ارزگان', 'وردک', 'زابل', 'پکتیا', 'پکتیکا',
+    ];
 
     public static function table(Table $table): Table
     {
@@ -160,9 +234,9 @@ class CustomersResource extends Resource
                 BadgeableColumn::make('name')
                     ->suffixBadges([
                         Badge::make('hot')
-                            ->label(fn($record) => ' نمری (ځمکی): ' . $record->numerahas()->count())
+                            ->label(fn ($record) => ' نمری (ځمکی): '.$record->numerahas()->count())
                             ->color('success')
-                            ->visible(fn($record) => $record->numerahas()->count() > 0),
+                            ->visible(fn ($record) => $record->numerahas()->count() > 0),
                     ]),
                 Tables\Columns\TextColumn::make('father_name')
                     ->sortable()
@@ -192,7 +266,7 @@ class CustomersResource extends Resource
                 Tables\Columns\TextColumn::make('mobile_number')
                     ->sortable()
                     ->toggleable()
-                    ->label('تلفن نمبر')
+                    ->label('د اړیکو شمیری')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('parmanent_address')
                     ->sortable()
@@ -207,7 +281,7 @@ class CustomersResource extends Resource
                 Tables\Columns\TextColumn::make('job')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: false)
-                    ->label('وظیفه')
+                    ->label('دنده')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
@@ -244,41 +318,37 @@ class CustomersResource extends Resource
                         $max = $data['max_due_price'] ?? null;
 
                         // Filter logic
-                        return $query->when($min !== null, fn($query) => $query->whereRaw('total_price - payed_price >= ?', [$min]))
-                            ->when($max !== null, fn($query) => $query->whereRaw('total_price - payed_price <= ?', [$max]));
+                        return $query->when($min !== null, fn ($query) => $query->whereRaw('total_price - payed_price >= ?', [$min]))
+                            ->when($max !== null, fn ($query) => $query->whereRaw('total_price - payed_price <= ?', [$max]));
                     })
                     ->indicateUsing(function (array $data): array {
                         // Display current filter range
                         $indicators = [];
 
                         if ($data['min_due_price'] ?? null) {
-                            $indicators['min_due_price'] = 'Min Due Price: $' . $data['min_due_price'];
+                            $indicators['min_due_price'] = 'Min Due Price: $'.$data['min_due_price'];
                         }
 
                         if ($data['max_due_price'] ?? null) {
-                            $indicators['max_due_price'] = 'Max Due Price: $' . $data['max_due_price'];
+                            $indicators['max_due_price'] = 'Max Due Price: $'.$data['max_due_price'];
                         }
 
                         return $indicators;
                     }),
                 Filter::make('ټول قرزداران')
-                    ->query(fn(Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
+                    ->query(fn (Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
             ])
             ->actions([
                 \Filament\Tables\Actions\ActionGroup::make([
                     Tables\Actions\ViewAction::make()
-                        ->label('کتل')
-                    ,
+                        ->label('کتل'),
                     Tables\Actions\EditAction::make()
-                        ->label('بدلون')
-                    ,
+                        ->label('بدلون'),
                 ]),
                 Tables\Actions\ViewAction::make()
-                    ->label('کتل')
-                ,
+                    ->label('کتل'),
                 Tables\Actions\EditAction::make()
-                    ->label('بدلون')
-                ,
+                    ->label('بدلون'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -290,7 +360,7 @@ class CustomersResource extends Resource
     public static function getRelations(): array
     {
         return [
-            NumerahasRelationManager::class
+            NumerahasRelationManager::class,
         ];
     }
 

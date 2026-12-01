@@ -94,8 +94,8 @@ class NumerahaResource extends Resource
                             ->maxLength(191),
                     ])->columns(2),
                     Forms\Components\RichEditor::make('description')
-                        ->label('اضافه معلومات')
-                        ->placeholder('اضافه معلومات')
+                        ->label('اضافی معلومات')
+                        ->placeholder('اضافی معلومات')
                         ->maxLength(1000),
                 ])->columnSpan(6),
                 Card::make()->schema([
@@ -232,7 +232,7 @@ class NumerahaResource extends Resource
                     ->searchable()
                     ->suffixBadges([
                         Badge::make('hot')
-                            ->label(fn ($record) => ' مشتریان: '.$record->customers()->count())
+                            ->label(fn ($record) => 'پیرودونکی: '.$record->customers()->count())
                             ->color('success')
                             ->visible(fn ($record) => $record->customers()->count() > 0),
                     ]),

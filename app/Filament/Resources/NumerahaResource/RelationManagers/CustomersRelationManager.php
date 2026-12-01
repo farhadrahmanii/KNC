@@ -19,8 +19,8 @@ use App\Models\Customers;
 class CustomersRelationManager extends RelationManager
 {
     protected static string $relationship = 'Customers';
-    protected static ?string $navigationLabel = 'ددی ځمکی مشتریان';
-    protected static ?string $title = 'د پورتنی نمری (ځمکی) ټول مشتریان';
+    protected static ?string $navigationLabel = 'ددی ځمکی پیرودونکی';
+    protected static ?string $title = 'د پورتنی نمری (ځمکی) مخکینی پیرودونکی';
 
     protected function getParentNumerahaData(): array
     {
@@ -143,12 +143,12 @@ class CustomersRelationManager extends RelationManager
                                         })
                                     ,
                                     Forms\Components\TextInput::make('mobile_number')
-                                        ->label('تلفن نمبر')
+                                        ->label('د اړیکو شمیری')
                                         ->prefixIcon('heroicon-o-phone')
                                         ->maxLength(191),
 
                                     Forms\Components\TextInput::make('job')
-                                        ->label('وظیفه')
+                                        ->label('دنده')
                                         ->prefixIcon('heroicon-o-briefcase')
                                         ->maxLength(191),
                                     // Forms\Components\Select::make('numeraha_id')
@@ -175,7 +175,7 @@ class CustomersRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('مشتریان')
+            ->recordTitleAttribute('پیرودونکی')
             // ->label('')
             ->columns([
                 Tables\Columns\TextColumn::make('row_number')
@@ -214,7 +214,7 @@ class CustomersRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('mobile_number')
                     ->sortable()
                     ->toggleable()
-                    ->label('تلفن نمبر')
+                    ->label('د اړیکو شمیری')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('parmanent_address')
                     ->sortable()
@@ -229,7 +229,7 @@ class CustomersRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('job')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('وظیفه')
+                    ->label('دنده')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
