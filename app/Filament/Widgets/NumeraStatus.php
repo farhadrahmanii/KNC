@@ -9,52 +9,45 @@ use Filament\Widgets\ChartWidget;
 class NumeraStatus extends ChartWidget
 {
     protected static ?string $heading = 'د نمری (ځمکی) پلورل';
+
     protected static ?int $sort = 2;
+
+    protected static ?string $pollingInterval = null;
 
     protected function getData(): array
     {
-        $now = Carbon::now();
+        $sold = array_fill(1, 12, 0);
+        $unsold = array_fill(1, 12, 0);
 
-        // Initialize arrays to store counts
-        $withCustomerCounts = [];
-        $withoutCustomerCounts = [];
-        $months = [];
+        Numeraha::query()
+            ->select(['id', 'created_at'])
+            ->withExists('customers')
+            ->whereBetween('created_at', [now()->startOfYear(), now()->endOfYear()])
+            ->get()
+            ->each(function (Numeraha $plot) use (&$sold, &$unsold): void {
+                if ($plot->customers_exists) {
+                    $sold[$plot->created_at->month]++;
+                } else {
+                    $unsold[$plot->created_at->month]++;
+                }
+            });
 
-        // Loop through each month
-        foreach (range(1, 12) as $month) {
-            $startOfMonth = $now->copy()->month($month)->startOfMonth();
-            $endOfMonth = $now->copy()->month($month)->endOfMonth();
-
-            // Count numerahas with and without customers
-            $withCustomerCounts[] = Numeraha::whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                ->whereHas('customers') // Numerahas that have at least one customer
-                ->count();
-
-            $withoutCustomerCounts[] = Numeraha::whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                ->whereDoesntHave('customers') // Numerahas that have no customers
-                ->count();
-
-            // Store the month name
-            $months[] = $startOfMonth->format('M');
-        }
-
-        // Return data for the chart
         return [
             'datasets' => [
                 [
                     'label' => 'پلورل شوی نمری',
-                    'data' => $withCustomerCounts,
+                    'data' => array_values($sold),
                     'borderColor' => 'rgba(54, 162, 235, 1)',
                     'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
                 ],
                 [
                     'label' => 'پاتی نمری',
-                    'data' => $withoutCustomerCounts,
+                    'data' => array_values($unsold),
                     'borderColor' => 'rgba(255, 99, 132, 1)',
                     'backgroundColor' => 'rgba(255, 99, 132, 0.2)',
                 ],
             ],
-            'labels' => $months,
+            'labels' => array_map(fn (int $month): string => Carbon::create(null, $month, 1)->format('M'), range(1, 12)),
         ];
     }
 

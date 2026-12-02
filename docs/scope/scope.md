@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 10 | Home dashboard | Already built | existing |
 | 11 | Office extras | Already built | existing |
 | 12 | Moving between screens | Release 1 | in-progress |
-| 13 | A faster home screen | Release 1 | planned |
+| 13 | A faster home screen | Release 1 | in-progress |
 | 14 | Daily lists | Release 2 | planned |
 | 15 | Opening and saving a record | Release 3 | planned |
 
@@ -89,10 +89,17 @@ Every screen waits on work that is not that screen. Cut the shared wait so the l
 spec [0001](../specs/0001-store-sidebar-plot-counts/index.md)
 code in `app/Support/PlotSidebarCounts.php`
 
-### 13. A faster home screen · planned · needs a decision
+### 13. A faster home screen · in-progress
 The home screen is the first thing staff see. Its counts and charts should show quickly, and stay honest.
 **Done when:** on the live server, the home screen shows its counts and charts within a couple of seconds, and the numbers still match the office records.
-- [ ] Design it (spec): `/architect a faster home screen`
+- [x] Design it (spec): `/architect a faster home screen`
+- [ ] Build it: `/develop a faster home screen`
+   - [x] Stop the automatic refresh on all three widgets (AC-1)
+   - [x] One query per chart, this calendar year, 12 months filled with 0 where empty (AC-2, AC-3, AC-4, AC-5)
+   - [x] The sold plots card reads the stored sidebar pair (AC-6, AC-7)
+   - [ ] One feature test, then check by hand on the live server (AC-1 to AC-8)
+spec [0002](../specs/0002-faster-home-screen.md)
+code in `app/Filament/Widgets/`
 
 ## Release 2: Daily lists
 
@@ -117,6 +124,8 @@ Out of scope for this pass, kept so the plan stays honest.
 - **Faster other screens**: finance, markets, users, backups, and the activity log · needs a decision
 - **A flag on each plot**: only if a sale save becomes slow because the recount is heavy · from spec 0001
 - **Counts after edits that skip the panel**: a direct database edit leaves the sidebar pair old until the next rebuild · from spec 0001
+- **Real or no sparklines on the home cards**: the small card charts are made up numbers · from spec 0002
+- **An index on plot creation dates**: only if the home screen is still slow on the live server after spec 0002 · from spec 0002
 
 ## Legend
 

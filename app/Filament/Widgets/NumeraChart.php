@@ -4,46 +4,41 @@ namespace App\Filament\Widgets;
 
 use App\Models\Numeraha;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Filament\Widgets\ChartWidget;
 
 class NumeraChart extends ChartWidget
 {
     protected static ?string $heading = 'د نمرو (ځمکو) ثبت ';
+
     protected static ?int $sort = 2;
+
+    protected static ?string $pollingInterval = null;
 
     protected function getData(): array
     {
-        $data = $this->getNumerahasPerMonth();
+        $registered = array_fill(1, 12, 0);
+
+        Numeraha::query()
+            ->whereBetween('created_at', [now()->startOfYear(), now()->endOfYear()])
+            ->pluck('created_at')
+            ->each(function (CarbonInterface $createdAt) use (&$registered): void {
+                $registered[$createdAt->month]++;
+            });
 
         return [
             'datasets' => [
                 [
                     'label' => 'نمره (ځمکی) د میاشتی په اساس',
-                    'data' => $data['NumerahasPerMonth'],
+                    'data' => array_values($registered),
                 ],
             ],
-            'labels' => $data['months'],
+            'labels' => array_map(fn (int $month): string => Carbon::create(null, $month, 1)->format('M'), range(1, 12)),
         ];
     }
 
     protected function getType(): string
     {
         return 'line';
-    }
-    private function getNumerahasPerMonth(): array
-    {
-        $now = Carbon::now();
-
-        $NumerahasPerMonth = [];
-        $months = collect(range(1, 12))->map(function ($month) use ($now, &$NumerahasPerMonth) {
-            $count = Numeraha::whereMonth('created_at', $month)->count();
-            $NumerahasPerMonth[] = $count;
-            return $now->month($month)->format('M');
-        })->toArray();
-
-        return [
-            'NumerahasPerMonth' => $NumerahasPerMonth,
-            'months' => $months
-        ];
     }
 }

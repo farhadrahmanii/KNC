@@ -6,12 +6,13 @@ use App\Models\CustomerNumeraha;
 use App\Models\Customers;
 use App\Models\Finance;
 use App\Models\Numeraha;
+use App\Support\PlotSidebarCounts;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends BaseWidget
 {
-    protected static ?string $pollingInterval = '15s';
+    protected static ?string $pollingInterval = null;
 
     protected static bool $isLazy = true;
 
@@ -40,7 +41,7 @@ class StatsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-o-building-office-2')
                 ->color('warning')
                 ->chart([1, 2, 4, 5, 2, 8, 2, 7, 3, 2, 5, 2]),
-            Stat::make('نمری (ځمکی)', CustomerNumeraha::count())
+            Stat::make('نمری (ځمکی)', PlotSidebarCounts::read()['sold'] ?? '—')
                 ->description('ټوټال پلورل شوی نمرو (ځمکو) ')
                 ->descriptionIcon('heroicon-m-arrow-trending-up')
                 ->color('success')
