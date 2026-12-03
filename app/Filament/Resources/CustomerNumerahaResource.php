@@ -69,18 +69,14 @@ class CustomerNumerahaResource extends Resource
                             ->relationship('customer', 'name') // 'customer' is the relationship method in CustomerNumeraha model
                             ->searchable()
                             ->placeholder('خپل مشتری انتخاب کړی')
-                            ->getSearchResultsUsing(function (string $search) {
-                                // If IDs are integers, cast the search to an integer
-                                $searchById = (int) $search;
-
-                                // Check for both ID and name
-                                return Customers::query()
-                                    ->where('id', $searchById) // Exact match for ID
-                                    ->orWhere('name', 'like', '%'.$search.'%') // Partial match for name
-                                    ->limit(50)
-                                    ->pluck('name', 'id'); // Fetch names and IDs
-                            })
-                            ->getOptionLabelUsing(fn ($value) => Customers::find($value)?->name)
+                            ->getSearchResultsUsing(fn (string $search) => Customers::query()
+                                ->where('id', (int) $search)
+                                ->orWhere('customer_code', 'like', '%'.$search.'%')
+                                ->orWhere('name', 'like', '%'.$search.'%')
+                                ->limit(50)
+                                ->get()
+                                ->mapWithKeys(fn (Customers $customer) => [$customer->id => $customer->customer_code.' — '.$customer->name]))
+                            ->getOptionLabelUsing(fn ($value) => ($customer = Customers::find($value)) ? $customer->customer_code.' — '.$customer->name : null)
                             ->required()
                             ->dehydrated()
                             ->createOptionForm([
@@ -186,11 +182,7 @@ class CustomerNumerahaResource extends Resource
                                             ->placeholder('کلی')
                                             ->prefixIcon('heroicon-m-map-pin')
                                             ->maxLength(191),
-                                        TextInput::make('tazkira')
-                                            ->label('تذکره نمبر')
-                                            ->placeholder('تذکره نمبر')
-                                            ->prefixIcon('heroicon-o-identification')
-                                            ->maxLength(191),
+                                        CustomersResource::tazkiraInput(),
                                     ])->columnSpan(6),
                                 ])->columns(12),
                                 CustomersResource::responsableSection(),
@@ -246,7 +238,7 @@ class CustomerNumerahaResource extends Resource
                                     // Format the customer information as an array of arrays
                                     $customerInfo = $customers->map(function ($customer) {
                                         return [
-                                            'id' => $customer->id,
+                                            'id' => $customer->customer_code,
                                             'name' => $customer->name,
                                             'tazkira' => $customer->tazkira,
                                         ];
@@ -499,6 +491,10 @@ class CustomerNumerahaResource extends Resource
                 TextColumn::make('row_number')
                     ->label('نمبر')
                     ->rowIndex(),
+                TextColumn::make('customer.customer_code')
+                    ->label('د مشتری کوډ')
+                    ->toggleable()
+                    ->searchable(),
                 TextColumn::make('customer.name')
                     ->numeric()
                     ->label('نوم د مشتری')

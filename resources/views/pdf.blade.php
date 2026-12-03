@@ -163,7 +163,7 @@
                     <td>{{$sharwali_tarifa_price}}</td>
                     <td>{{ $date }}</td>
                     <td>{{ $numeraha_id }}</td>
-                    <td>{{ $customer_id }}</td>
+                    <td>{{ $customer_code }}</td>
                     <td>########</td>
                 </tr>
             </tbody>

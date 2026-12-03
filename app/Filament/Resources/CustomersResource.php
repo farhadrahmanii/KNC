@@ -124,11 +124,13 @@ class CustomersResource extends Resource
                                     $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
                             JS))
                             ->maxLength(12),
-                        TextInput::make('tazkira')
-                            ->label('تذکره نمبر')
-                            ->placeholder('تذکره نمبر')
-                            ->prefixIcon('heroicon-o-identification')
-                            ->maxLength(191),
+                        static::tazkiraInput(),
+                        TextInput::make('customer_code')
+                            ->label('د مشتری کوډ')
+                            ->prefixIcon('heroicon-o-hashtag')
+                            ->disabled()
+                            ->dehydrated(false)
+                            ->hiddenOn('create'),
                         FileUpload::make('Customer_image')
                             ->directory('Customers_images')
                             ->preserveFilenames()
@@ -143,6 +145,21 @@ class CustomersResource extends Resource
                 ])->columns(12),
                 static::responsableSection(),
             ]);
+    }
+
+    /**
+     * The customer code takes the last 5 digits, so the tazkira needs at least 5.
+     */
+    public static function tazkiraInput(): TextInput
+    {
+        return TextInput::make('tazkira')
+            ->label('تذکره نمبر')
+            ->placeholder('تذکره نمبر')
+            ->prefixIcon('heroicon-o-identification')
+            ->required()
+            ->regex('/^(?:[^0-9٠-٩۰-۹]*[0-9٠-٩۰-۹]){5}/u')
+            ->validationMessages(['regex' => 'تذکره نمبر باید لږ تر لږه ۵ عددونه ولري.'])
+            ->maxLength(191);
     }
 
     public static function responsableSection(): Section
@@ -226,6 +243,12 @@ class CustomersResource extends Resource
                 Tables\Columns\TextColumn::make('row_number')
                     ->label('نمبر')
                     ->rowIndex(),
+                Tables\Columns\TextColumn::make('customer_code')
+                    ->label('د مشتری کوډ')
+                    ->sortable()
+                    ->toggleable()
+                    ->copyable()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('name')
                     ->sortable()
                     ->label('نوم')

@@ -4,9 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customers extends Model
 {
@@ -33,9 +31,32 @@ class Customers extends Model
         'responsable_job',
     ];
 
+    protected static function booted(): void
+    {
+        // The code is printed on sale documents, so it is set once and never follows later tazkira edits.
+        static::created(function (Customers $customer): void {
+            if ($customer->customer_code === null) {
+                $customer->customer_code = static::codeFor($customer->id, $customer->tazkira);
+                $customer->saveQuietly();
+            }
+        });
+    }
+
+    /**
+     * C-{id, at least 2 digits}-{last 5 tazkira digits}, e.g. C-07-12345.
+     */
+    public static function codeFor(int $id, ?string $tazkira): string
+    {
+        $digits = preg_replace('/\D/', '', strtr((string) $tazkira, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ]));
+
+        return 'C-'.str_pad((string) $id, 2, '0', STR_PAD_LEFT).'-'.str_pad(substr($digits, -5), 5, '0', STR_PAD_LEFT);
+    }
+
     public function numerahas(): BelongsToMany
     {
         return $this->belongsToMany(Numeraha::class, 'customer_numerahas', 'customer_id', 'numeraha_id');
     }
-
 }

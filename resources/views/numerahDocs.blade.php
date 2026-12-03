@@ -124,11 +124,15 @@
 
         <tbody>
             <tr>
-                <td rowspan="10" style="text-align:center; vertical-align:middle;">
+                <td rowspan="11" style="text-align:center; vertical-align:middle;">
                     <img src="{{ asset('storage/' . $Customer_image) }}" height="180px" width="180px"
                         style="display: block; margin-left: auto; margin-right: auto;" />
                 </td>
                 <td colspan="5">د پیرودونکی معلومات</td>
+            </tr>
+            <tr>
+                <td>د مشتری کوډ</td>
+                <td colspan="4">{{$customer_code }}</td>
             </tr>
             <tr>
                 <td>نوم</td>

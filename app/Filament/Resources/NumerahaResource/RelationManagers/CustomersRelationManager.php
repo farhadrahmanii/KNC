@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\NumerahaResource\RelationManagers;
 
+use App\Models\Customers;
 use Filament\Forms;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Components\Grid;
@@ -9,17 +10,17 @@ use Filament\Forms\Components\Tabs\Tab;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Tables\Filters\Filter;
 use Illuminate\Support\HtmlString;
-use App\Models\Customers;
 
 class CustomersRelationManager extends RelationManager
 {
     protected static string $relationship = 'Customers';
+
     protected static ?string $navigationLabel = 'ددی ځمکی پیرودونکی';
+
     protected static ?string $title = 'د پورتنی نمری (ځمکی) مخکینی پیرودونکی';
 
     protected function getParentNumerahaData(): array
@@ -32,9 +33,11 @@ class CustomersRelationManager extends RelationManager
             // Add other fields as needed
         ];
     }
+
     public function form(Form $form): Form
     {
         $numerahaData = $this->getParentNumerahaData();
+
         // return $form
         //     ->schema([
         //         Forms\Components\Select::make('customer_id')
@@ -100,10 +103,7 @@ class CustomersRelationManager extends RelationManager
                                         ->label('کلی')
                                         ->prefixIcon('heroicon-m-map-pin')
                                         ->maxLength(191),
-                                    Forms\Components\TextInput::make('tazkira')
-                                        ->label('تذکره نمبر')
-                                        ->prefixIcon('heroicon-o-identification')
-                                        ->maxLength(191),
+                                    \App\Filament\Resources\CustomersResource::tazkiraInput(),
                                     Forms\Components\TextInput::make('parmanent_address')
                                         ->label('دایمی داوسیدو پته ')
                                         ->prefixIcon('heroicon-o-map-pin')
@@ -121,15 +121,13 @@ class CustomersRelationManager extends RelationManager
                                         ->disabled()
                                         ->label('د نمری (ځمکی) قیمت')
                                         ->dehydrated()
-                                        ->numeric()
-                                    ,
+                                        ->numeric(),
                                     Forms\Components\TextInput::make('payed_price')
                                         ->label('تحویل شوی پیسی')
                                         ->live()
                                         ->dehydrated()
                                         ->numeric()
-                                        ->prefixIcon('heroicon-o-banknotes')
-                                    ,
+                                        ->prefixIcon('heroicon-o-banknotes'),
                                     Forms\Components\Placeholder::make('due_price')
                                         ->label('باقی پیسی')
                                         ->content(function ($get) {
@@ -139,9 +137,9 @@ class CustomersRelationManager extends RelationManager
                                                 return new HtmlString('<p style="color:red;border:2px solid red; padding:3px;border-radius:10px"><strong>تحویل شوی پیسی اندازه غلطه ده!</strong></p>');
                                             }
                                             $duePrice = $total_price - $payed_price;
+
                                             return $duePrice;
-                                        })
-                                    ,
+                                        }),
                                     Forms\Components\TextInput::make('mobile_number')
                                         ->label('د اړیکو شمیری')
                                         ->prefixIcon('heroicon-o-phone')
@@ -156,8 +154,8 @@ class CustomersRelationManager extends RelationManager
                                     //     ->relationship('numeraha', 'numero_number')
                                     //     ->prefixIcon('heroicon-o-map')
                                     // ,
-                                ])->columnSpan(6)
-                            ])->columns(12)
+                                ])->columnSpan(6),
+                            ])->columns(12),
                         ]),
                         Tab::make('موجوده مشتری')->schema([
                             // Forms\Components\Select::make('customer')
@@ -168,10 +166,11 @@ class CustomersRelationManager extends RelationManager
                             //     ->label('نمره ځمکه')
                             //     ->relationship('numeraha', 'numero_number')
                             //     ->prefixIcon('heroicon-o-map'),
-                        ])
-                    ])->columnSpanFull()
+                        ]),
+                    ])->columnSpanFull(),
             ]);
     }
+
     public function table(Table $table): Table
     {
         return $table
@@ -181,6 +180,10 @@ class CustomersRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('row_number')
                     ->label('نمبر')
                     ->rowIndex(),
+                Tables\Columns\TextColumn::make('customer_code')
+                    ->label('د مشتری کوډ')
+                    ->toggleable()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('name')
                     ->sortable()
                     ->label('نوم')
@@ -263,25 +266,25 @@ class CustomersRelationManager extends RelationManager
                         $max = $data['max_due_price'] ?? null;
 
                         // Filter logic
-                        return $query->when($min !== null, fn($query) => $query->whereRaw('total_price - payed_price >= ?', [$min]))
-                            ->when($max !== null, fn($query) => $query->whereRaw('total_price - payed_price <= ?', [$max]));
+                        return $query->when($min !== null, fn ($query) => $query->whereRaw('total_price - payed_price >= ?', [$min]))
+                            ->when($max !== null, fn ($query) => $query->whereRaw('total_price - payed_price <= ?', [$max]));
                     })
                     ->indicateUsing(function (array $data): array {
                         // Display current filter range
                         $indicators = [];
 
                         if ($data['min_due_price'] ?? null) {
-                            $indicators['min_due_price'] = 'Min Due Price: $' . $data['min_due_price'];
+                            $indicators['min_due_price'] = 'Min Due Price: $'.$data['min_due_price'];
                         }
 
                         if ($data['max_due_price'] ?? null) {
-                            $indicators['max_due_price'] = 'Max Due Price: $' . $data['max_due_price'];
+                            $indicators['max_due_price'] = 'Max Due Price: $'.$data['max_due_price'];
                         }
 
                         return $indicators;
                     }),
                 Filter::make('ټول قرزداران')
-                    ->query(fn(Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
+                    ->query(fn (Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
             ])
             ->headerActions([
                 // Tables\Actions\CreateAction::make(),

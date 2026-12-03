@@ -20,6 +20,7 @@ class SharwaliTarifa extends Controller
         // Handle potential null values in the item details
         $numeraha_id = $filament->numeraha_id ?? 'Unnamed Item';
         $customer_id = $filament->customer_id ?? 0; // Fallback price
+        $customer_code = $filament->customer->customer_code ?? '';
         $customer = $filament->customer->name ?? 'Unknown';
         $father_name = $filament->customer->father_name ?? 'Unknown';
         $grand_father_name = $filament->customer->grand_father_name ?? 'Unknown';
@@ -69,6 +70,7 @@ class SharwaliTarifa extends Controller
         $html = view('pdf', compact(
             'numeraha_id',
             'customer_id',
+            'customer_code',
             'customer',
             'father_name',
             'grand_father_name',
@@ -114,6 +116,7 @@ class SharwaliTarifa extends Controller
         // Handle potential null values in the item details
         $numeraha_id = $filament->numeraha_id ?? 'Unnamed Item';
         $customer_id = $filament->customer_id ?? 0; // Fallback price
+        $customer_code = $filament->customer->customer_code ?? '';
         $customer = $filament->customer->name ?? 'Unknown';
         $father_name = $filament->customer->father_name ?? 'Unknown';
         $grand_father_name = $filament->customer->grand_father_name ?? 'Unknown';
@@ -163,6 +166,7 @@ class SharwaliTarifa extends Controller
         $html = view('numerahDocs', compact(
             'numeraha_id',
             'customer_id',
+            'customer_code',
             'customer',
             'father_name',
             'grand_father_name',
@@ -210,6 +214,7 @@ class SharwaliTarifa extends Controller
         // Handle potential null values
         $numeraha_id = $filament->numeraha_id ?? 'Unnamed Item';
         $customer_id = $filament->customer_id ?? 0;
+        $customer_code = $filament->customer->customer_code ?? '';
         $customer = $filament->customer->name ?? 'Unknown';
         $father_name = $filament->customer->father_name ?? 'Unknown';
         $grand_father_name = $filament->customer->grand_father_name ?? 'Unknown';
@@ -243,6 +248,7 @@ class SharwaliTarifa extends Controller
         // Replace placeholders with actual data
         $templateProcessor->setValue('numeraha_id', $numeraha_id);
         $templateProcessor->setValue('customer_id', $customer_id);
+        $templateProcessor->setValue('customer_code', $customer_code);
         $templateProcessor->setValue('customer', $customer);
         $templateProcessor->setValue('father_name', $father_name);
         $templateProcessor->setValue('grand_father_name', $grand_father_name);
