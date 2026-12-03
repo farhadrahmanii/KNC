@@ -142,7 +142,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->renderHook(
                 PanelsRenderHook::TOPBAR_START,
-                fn (): HtmlString => new HtmlString('<span class="hidden lg:block text-sm font-semibold text-gray-700 dark:text-gray-200">د عمرزی بڼ (ښارګوټی) د ډیټابیس سیستم ته ښه راغلاست</span>'),
+                fn (): HtmlString => new HtmlString('<span class="hidden lg:block font-semibold text-gray-700 dark:text-gray-200" style="font-size:1.375rem;white-space:nowrap;">د عمرزی بڼ (ښارګوټی) د ډیټابیس سیستم ته ښه راغلاست</span>'),
             )
             ->navigationGroups([
                 'دپیرودونکو مدیریت',
