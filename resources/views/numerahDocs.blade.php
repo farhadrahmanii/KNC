@@ -7,12 +7,12 @@
         body {
             direction: rtl;
             text-align: right;
-            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-family: bahijhelveticaneueroman;
             font-size: 12pt;
         }
 
         th, td, .header, .sub-header, .footer, .section-header {
-            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-family: bahijhelveticaneueroman;
         }
 
         .styled-table {
@@ -114,10 +114,7 @@
                 <th>
                     <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="80px" width="auto" />
                 </th>
-                <th colspan="4">عمرزی ګروپ</th>
-                <th>
-                    <img src="{{ storage_path('app/public/logo/logo.png') }}" height="80px" width="auto" />
-                </th>
+                <th colspan="5">عمرزی ګروپ</th>
             </tr>
             <hr />
         </thead>

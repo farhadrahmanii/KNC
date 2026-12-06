@@ -3,18 +3,16 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link rel="stylesheet" href="/css/invoice.css">
-
     <style>
         body {
             direction: rtl;
             text-align: center;
-            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-family: bahijhelveticaneueroman;
             font-size: 12pt;
         }
 
         h3, h4, th, td, .footer, .title {
-            font-family: bahijhelveticaneueroman, dejavusans, sans-serif;
+            font-family: bahijhelveticaneueroman;
         }
 
         .container {
@@ -115,20 +113,17 @@
                     <th rowspan="3">
                         <img src="{{ public_path('images/logo/omarzay-logo-stacked.png') }}" height="80px" width="auto" />
                     </th>
-                    <th colspan="4">
+                    <th colspan="5">
                         <h4>د افغانستان اسلامي امارت</h4>
                         <h4>د هلمند ولایت شاروالی</h4>
                         <h4>د شهرکونو د عوایدو تعرفه</h4>
-                    </th>
-                    <th rowspan="3">
-                        <img src="{{ storage_path('app/public/logo/logo.png') }}" height="80px" width="auto" />
                     </th>
                 </tr>
                 <tr>
                     <th>
                         شرکت نوم
                     </th>
-                    <th colspan="3">
+                    <th colspan="4">
                         عمرزی ګروپ
                     </th>
                 </tr>
@@ -136,7 +131,7 @@
                     <th>
                         د شهرک نوم
                     </th>
-                    <th colspan="3">
+                    <th colspan="4">
                         عمرزی ګروپ
                     </th>
                 </tr>
