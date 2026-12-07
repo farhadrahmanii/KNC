@@ -5,15 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CustomerNumeraha extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'customer_id',
         'numeraha_id',
         'multipleDocs',
+        'bank_receipts',
         'first_phase',
         'second_phase',
         'third_phase',
@@ -28,6 +29,7 @@ class CustomerNumeraha extends Model
     // Custom code For converting MultipleDocs to Json when Saving
     protected $casts = [
         'multipleDocs' => 'array',
+        'bank_receipts' => 'array',
     ];
     // protected static function boot()
     // {
@@ -50,6 +52,4 @@ class CustomerNumeraha extends Model
     {
         return $this->belongsTo(Numeraha::class);
     }
-
-
 }

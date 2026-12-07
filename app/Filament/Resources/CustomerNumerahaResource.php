@@ -334,6 +334,18 @@ class CustomerNumerahaResource extends Resource
                         ->acceptedFileTypes(['application/pdf', 'image/*'])
                         ->label('د ځمکی اسناد')
                         ->default(fn ($record) => $record ? $record->multipleDocs : null), // <-- Load existing files here
+                    Forms\Components\FileUpload::make('bank_receipts')
+                        ->directory('customer_numeraha')
+                        ->preserveFilenames()
+                        ->downloadable()
+                        ->multiple()
+                        ->placeholder('اویز بانکی')
+                        ->openable()
+                        ->uploadingMessage('فایل شما در حال اپلود به دیتابیس هست...')
+                        ->previewable()
+                        ->maxFiles(5)
+                        ->acceptedFileTypes(['application/pdf', 'image/*'])
+                        ->label('اویز بانکی'),
                 ])->columnSpan(4),
                 Card::make()->schema([
                     Forms\Components\Grid::make()->schema([
