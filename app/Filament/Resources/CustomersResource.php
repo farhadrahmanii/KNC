@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\CustomersResource\Pages;
 use App\filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
 use App\Models\Customers;
+use App\Support\AfghanistanPlaces;
 use Awcodes\FilamentBadgeableColumn\Components\Badge;
 use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
 use Filament\Forms;
@@ -15,6 +16,8 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Support\RawJs;
 use Filament\Tables;
@@ -48,7 +51,7 @@ class CustomersResource extends Resource
         return $form
             ->schema([
                 Card::make()->schema([
-                    Grid::make()->schema([
+                    Grid::make(1)->schema([
                         Forms\Components\TextInput::make('name')
                             ->label('نوم')
                             // ->helperText('مکمل نوم')
@@ -61,55 +64,21 @@ class CustomersResource extends Resource
                             ->placeholder('د پلار نوم')
                             ->prefixIcon('heroicon-o-user')
                             ->maxLength(191),
-                        TextInput::make('job')
-                            ->label('دنده')
-                            ->placeholder('دنده')
-                            ->prefixIcon('heroicon-o-identification')
-                            ->maxLength(191),
-                        Select::make('province')
-                            ->label('ولایت')
-                            ->placeholder('ولایت انتخاب کړی.')
-                            ->prefixIcon('heroicon-m-globe-alt')
-                            ->helperText('دایمی اوسیدو ولایت')
-                            ->options([
-                                'بلخ' => 'بلخ',
-                                'بامیان' => 'بامیان',
-                                'بادغیس' => 'بادغیس',
-                                'بدخشان' => 'بدخشان',
-                                'بغلان' => 'بغلان',
-                                'دایکندی' => 'دایکندی',
-                                'فراه' => 'فراه',
-                                'فاریاب' => 'فاریاب',
-                                'غزنی' => 'غزنی',
-                                'غور' => 'غور',
-                                'هلمند' => 'هلمند',
-                                'هرات' => 'هرات',
-                                'جوزجان' => 'جوزجان',
-                                'کابل' => 'کابل',
-                                'قندهار' => 'قندهار',
-                                'کاپیسا' => 'کاپیسا',
-                                'کندز' => 'کندز',
-                                'خوست' => 'خوست',
-                                'کنر' => 'کنر',
-                                'لغمان' => 'لغمان',
-                                'لوگر' => 'لوگر',
-                                'ننگرهار' => 'ننگرهار',
-                                'نیمروز' => 'نیمروز',
-                                'نورستان' => 'نورستان',
-                                'پنجشیر' => 'پنجشیر',
-                                'پروان' => 'پروان',
-                            ]),
-                        TextInput::make('village')
-                            ->label('کلی')
-                            ->placeholder('کلی')
-                            ->prefixIcon('heroicon-m-map-pin')
-                            ->maxLength(191),
-                    ])->columnSpan(6),
-                    Grid::make()->schema([
                         TextInput::make('grand_father_name')
                             ->label('د نیکه نوم')
                             ->placeholder('د نیکه نوم')
                             ->prefixIcon('heroicon-o-user')
+                            ->maxLength(191),
+                        static::placeSelect('province')
+                            ->helperText('دایمی اوسیدو ولایت'),
+                        static::placeSelect('district'),
+                        static::placeSelect('village'),
+                    ])->columnSpan(6),
+                    Grid::make(1)->schema([
+                        TextInput::make('job')
+                            ->label('دنده')
+                            ->placeholder('دنده')
+                            ->prefixIcon('heroicon-o-identification')
                             ->maxLength(191),
                         TextInput::make('mobile_number')
                             ->label('د اړیکو شمیری')
@@ -162,12 +131,72 @@ class CustomersResource extends Resource
             ->maxLength(191);
     }
 
+    /**
+     * Province, then that province's districts, then that district's villages.
+     * $field is province, district, village, or the same names with a responsable_ prefix.
+     */
+    public static function placeSelect(string $field): Select
+    {
+        $kind = str_ends_with($field, 'district') ? 'district' : (str_ends_with($field, 'village') ? 'village' : 'province');
+        $prefix = substr($field, 0, -strlen($kind));
+        $province = $prefix.'province';
+        $district = $prefix.'district';
+        $village = $prefix.'village';
+
+        $select = Select::make($field)
+            ->label(match ($kind) {
+                'district' => 'ولسوالی',
+                'village' => 'کلی',
+                default => 'ولایت',
+            })
+            ->placeholder(match ($kind) {
+                'district' => 'ولسوالی انتخاب کړی.',
+                'village' => 'کلی انتخاب کړی.',
+                default => 'ولایت انتخاب کړی.',
+            })
+            ->prefixIcon(match ($kind) {
+                'district' => 'heroicon-m-map',
+                'village' => 'heroicon-m-map-pin',
+                default => 'heroicon-m-globe-alt',
+            })
+            ->searchable()
+            ->optionsLimit(200)
+            ->options(function (Get $get) use ($kind, $field, $province, $district): array {
+                $options = match ($kind) {
+                    'district' => AfghanistanPlaces::districts($get($province)),
+                    'village' => AfghanistanPlaces::villages($get($province), $get($district)),
+                    default => AfghanistanPlaces::provinces(),
+                };
+                $current = $get($field);
+                if (is_string($current) && $current !== '' && ! array_key_exists($current, $options)) {
+                    $options = [$current => $current] + $options;
+                }
+
+                return $options;
+            });
+
+        if ($kind === 'province') {
+            $select->live()->afterStateUpdated(function (Set $set) use ($district, $village): void {
+                $set($district, null);
+                $set($village, null);
+            });
+        }
+
+        if ($kind === 'district') {
+            $select->live()->afterStateUpdated(function (Set $set) use ($village): void {
+                $set($village, null);
+            });
+        }
+
+        return $select;
+    }
+
     public static function responsableSection(): Section
     {
         return Section::make('د مسئول (خپلوان) معلومات')
             ->collapsible()
             ->schema([
-                Grid::make()->schema([
+                Grid::make(1)->schema([
                     TextInput::make('responsable_name')
                         ->label('نوم')
                         ->placeholder('نوم')
@@ -178,27 +207,20 @@ class CustomersResource extends Resource
                         ->placeholder('د پلار نوم')
                         ->prefixIcon('heroicon-o-user')
                         ->maxLength(191),
-                    TextInput::make('responsable_job')
-                        ->label('دنده')
-                        ->placeholder('دنده')
-                        ->prefixIcon('heroicon-o-identification')
-                        ->maxLength(191),
-                    Select::make('responsable_province')
-                        ->label('ولایت')
-                        ->placeholder('ولایت انتخاب کړی.')
-                        ->prefixIcon('heroicon-m-globe-alt')
-                        ->options(array_combine(static::PROVINCES, static::PROVINCES)),
-                    TextInput::make('responsable_village')
-                        ->label('کلی')
-                        ->placeholder('کلی')
-                        ->prefixIcon('heroicon-m-map-pin')
-                        ->maxLength(191),
-                ])->columnSpan(6),
-                Grid::make()->schema([
                     TextInput::make('responsable_grand_father_name')
                         ->label('د نیکه نوم')
                         ->placeholder('د نیکه نوم')
                         ->prefixIcon('heroicon-o-user')
+                        ->maxLength(191),
+                    static::placeSelect('responsable_province'),
+                    static::placeSelect('responsable_district'),
+                    static::placeSelect('responsable_village'),
+                ])->columnSpan(6),
+                Grid::make(1)->schema([
+                    TextInput::make('responsable_job')
+                        ->label('دنده')
+                        ->placeholder('دنده')
+                        ->prefixIcon('heroicon-o-identification')
                         ->maxLength(191),
                     TextInput::make('responsable_mobile_number')
                         ->label('د اړیکو شمیری')
@@ -229,12 +251,6 @@ class CustomersResource extends Resource
                 ])->columnSpan(6),
             ])->columns(12);
     }
-
-    private const PROVINCES = [
-        'بلخ', 'بامیان', 'بادغیس', 'بدخشان', 'بغلان', 'دایکندی', 'فراه', 'فاریاب', 'غزنی', 'غور', 'هلمند', 'هرات',
-        'جوزجان', 'کابل', 'قندهار', 'کاپیسا', 'کندز', 'خوست', 'کنر', 'لغمان', 'لوگر', 'ننگرهار', 'نیمروز', 'نورستان',
-        'پنجشیر', 'پروان', 'سمنگان', 'سرپل', 'تخار', 'ارزگان', 'وردک', 'زابل', 'پکتیا', 'پکتیکا',
-    ];
 
     public static function table(Table $table): Table
     {

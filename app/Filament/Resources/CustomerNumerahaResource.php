@@ -81,7 +81,7 @@ class CustomerNumerahaResource extends Resource
                             ->dehydrated()
                             ->createOptionForm([
                                 Card::make()->schema([
-                                    Grid::make()->schema([
+                                    Grid::make(1)->schema([
                                         TextInput::make('name')
                                             ->label('نوم')
                                             // ->helperText('مکمل نوم')
@@ -94,51 +94,30 @@ class CustomerNumerahaResource extends Resource
                                             ->placeholder('د پلار نوم')
                                             ->prefixIcon('heroicon-o-user')
                                             ->maxLength(191),
-                                        Select::make('province')
-                                            ->label('ولایت')
-                                            ->placeholder('ولایت انتخاب کړی.')
-                                            ->prefixIcon('heroicon-m-globe-alt')
-                                            ->options([
-                                                'بلخ' => 'بلخ',
-                                                'بامیان' => 'بامیان',
-                                                'بادغیس' => 'بادغیس',
-                                                'بدخشان' => 'بدخشان',
-                                                'بغلان' => 'بغلان',
-                                                'دایکندی' => 'دایکندی',
-                                                'فراه' => 'فراه',
-                                                'فاریاب' => 'فاریاب',
-                                                'غزنی' => 'غزنی',
-                                                'غور' => 'غور',
-                                                'هلمند' => 'هلمند',
-                                                'هرات' => 'هرات',
-                                                'جوزجان' => 'جوزجان',
-                                                'کابل' => 'کابل',
-                                                'قندهار' => 'قندهار',
-                                                'کاپیسا' => 'کاپیسا',
-                                                'کندز' => 'کندز',
-                                                'خوست' => 'خوست',
-                                                'کنر' => 'کنر',
-                                                'لغمان' => 'لغمان',
-                                                'لوگر' => 'لوگر',
-                                                'ننگرهار' => 'ننگرهار',
-                                                'نیمروز' => 'نیمروز',
-                                                'نورستان' => 'نورستان',
-                                                'پنجشیر' => 'پنجشیر',
-                                                'پروان' => 'پروان',
-                                                'سمنگان' => 'سمنگان',
-                                                'سرپل' => 'سرپل',
-                                                'تخار' => 'تخار',
-                                                'ارزگان' => 'ارزگان',
-                                                'وردک' => 'وردک',
-                                                'زابل' => 'زابل',
-                                                'پکتیا' => 'پکتیا',
-                                                'پکتیکا' => 'پکتیکا',
-                                            ]),
-                                        TextInput::make('district')
-                                            ->label('ولسوالی')
-                                            ->placeholder('ولسوالی')
-                                            ->prefixIcon('heroicon-o-identification')
+                                        TextInput::make('grand_father_name')
+                                            ->label('د نیکه نوم')
+                                            ->placeholder('د نیکه نوم')
+                                            ->prefixIcon('heroicon-o-user')
                                             ->maxLength(191),
+                                        CustomersResource::placeSelect('province'),
+                                        CustomersResource::placeSelect('district'),
+                                        CustomersResource::placeSelect('village'),
+                                    ])->columnSpan(6),
+                                    Grid::make(1)->schema([
+                                        TextInput::make('mobile_number')
+                                            ->label('د اړیکو شمیری')
+                                            ->prefixIcon('heroicon-o-phone')
+                                            ->numeric()
+                                            ->placeholder(' 234 5678 071')
+                                            ->extraAttributes([
+                                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
+                                            ])
+                                            // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
+                                            ->mask(RawJs::make(<<<'JS'
+                                                    $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
+                                            JS))
+                                            ->maxLength(12),
+                                        CustomersResource::tazkiraInput(),
                                         FileUpload::make('Customer_image')
                                             ->directory('Customers_images')
                                             ->preserveFilenames()
@@ -157,32 +136,6 @@ class CustomerNumerahaResource extends Resource
                                                 '4:3',
                                                 '1:1',
                                             ]),
-                                    ])->columnSpan(6),
-                                    Grid::make()->schema([
-                                        TextInput::make('grand_father_name')
-                                            ->label('د نیکه نوم')
-                                            ->placeholder('د نیکه نوم')
-                                            ->prefixIcon('heroicon-o-user')
-                                            ->maxLength(191),
-                                        TextInput::make('mobile_number')
-                                            ->label('د اړیکو شمیری')
-                                            ->prefixIcon('heroicon-o-phone')
-                                            ->numeric()
-                                            ->placeholder(' 234 5678 071')
-                                            ->extraAttributes([
-                                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
-                                            ])
-                                            // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
-                                            ->mask(RawJs::make(<<<'JS'
-                                                    $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
-                                            JS))
-                                            ->maxLength(12),
-                                        TextInput::make('village')
-                                            ->label('کلی')
-                                            ->placeholder('کلی')
-                                            ->prefixIcon('heroicon-m-map-pin')
-                                            ->maxLength(191),
-                                        CustomersResource::tazkiraInput(),
                                     ])->columnSpan(6),
                                 ])->columns(12),
                                 CustomersResource::responsableSection(),

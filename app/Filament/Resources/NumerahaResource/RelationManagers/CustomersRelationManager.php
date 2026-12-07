@@ -53,7 +53,7 @@ class CustomersRelationManager extends RelationManager
                     tabs([
                         Tab::make('مشتری جدید')->schema([
                             Card::make()->schema([
-                                Grid::make()->schema([
+                                Grid::make(1)->schema([
                                     Forms\Components\TextInput::make('name')
                                         ->label('نوم')
                                         ->prefixIcon('heroicon-o-user')
@@ -67,42 +67,9 @@ class CustomersRelationManager extends RelationManager
                                         ->label('د نیکه نوم')
                                         ->prefixIcon('heroicon-o-user')
                                         ->maxLength(191),
-                                    Forms\Components\Select::make('province')
-                                        ->label('ولایت')
-                                        ->prefixIcon('heroicon-m-globe-alt')
-                                        ->placeholder('ولایت انتخاب کړی.')
-                                        ->options([
-                                            'بلخ' => 'بلخ',
-                                            'بامیان' => 'بامیان',
-                                            'بادغیس' => 'بادغیس',
-                                            'بدخشان' => 'بدخشان',
-                                            'بغلان' => 'بغلان',
-                                            'دایکندی' => 'دایکندی',
-                                            'فراه' => 'فراه',
-                                            'فاریاب' => 'فاریاب',
-                                            'غزنی' => 'غزنی',
-                                            'غور' => 'غور',
-                                            'هلمند' => 'هلمند',
-                                            'هرات' => 'هرات',
-                                            'جوزجان' => 'جوزجان',
-                                            'کابل' => 'کابل',
-                                            'قندهار' => 'قندهار',
-                                            'کاپیسا' => 'کاپیسا',
-                                            'کندز' => 'کندز',
-                                            'خوست' => 'خوست',
-                                            'کنر' => 'کنر',
-                                            'لغمان' => 'لغمان',
-                                            'لوگر' => 'لوگر',
-                                            'ننگرهار' => 'ننگرهار',
-                                            'نیمروز' => 'نیمروز',
-                                            'نورستان' => 'نورستان',
-                                            'پنجشیر' => 'پنجشیر',
-                                            'پروان' => 'پروان',
-                                        ]),
-                                    Forms\Components\TextInput::make('village')
-                                        ->label('کلی')
-                                        ->prefixIcon('heroicon-m-map-pin')
-                                        ->maxLength(191),
+                                    \App\Filament\Resources\CustomersResource::placeSelect('province'),
+                                    \App\Filament\Resources\CustomersResource::placeSelect('district'),
+                                    \App\Filament\Resources\CustomersResource::placeSelect('village'),
                                     \App\Filament\Resources\CustomersResource::tazkiraInput(),
                                     Forms\Components\TextInput::make('parmanent_address')
                                         ->label('دایمی داوسیدو پته ')
