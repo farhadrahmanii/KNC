@@ -26,6 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | A faster home screen | Release 1 | in-progress |
 | 14 | Daily lists | Release 2 | planned |
 | 15 | Opening and saving a record | Release 3 | planned |
+| 16 | Plot counts by stage, type, and size | Release 4 | in-progress |
 
 ## Already built
 
@@ -115,6 +116,19 @@ Opening a plot or a sale, and saving a change, is part of daily work.
 **Done when:** on the live server, opening and saving a plot, and opening and saving a sale, each finish within a couple of seconds, and the saved record matches what was entered.
 - [ ] Design it (spec): `/architect opening and saving a record`
 
+## Release 4: Plot availability
+
+### 16. Plot counts by stage, type, and size · in-progress
+Staff answer a buyer with how many unsold plots of a stage, type, and size are left, from the plot list.
+**Done when:** on `/admin/numerahas`, picking a stage, type, and size shows matching rows, and the count cards above them agree with those rows.
+- [x] Design it (spec): `/architect plot counts by stage, type, and size`
+- [x] Build it: `/develop plot counts by stage, type, and size`
+   - [x] Stage and plot type data, and the plot form fields (AC-10, AC-11)
+   - [x] Stage, type, and size filters and table columns (AC-8, AC-9)
+   - [x] Totals row with land area and money (AC-1, AC-7, AC-12)
+   - [x] Stage and type cards, card clicks, size option counts (AC-2 to AC-6, AC-13)
+spec [0003](../specs/0003-numeraha-stage-type-size/index.md) · code in `app/Filament/Resources/NumerahaResource/` (`Pages/ListNumerahas.php`, `Widgets/PlotCounts.php`), `app/Models/Stage.php`, `tests/Feature/PlotCountsTest.php`
+
 ## Deferred
 
 Out of scope for this pass, kept so the plan stays honest.
@@ -126,6 +140,8 @@ Out of scope for this pass, kept so the plan stays honest.
 - **Counts after edits that skip the panel**: a direct database edit leaves the sidebar pair old until the next rebuild · from spec 0001
 - **Real or no sparklines on the home cards**: the small card charts are made up numbers · from spec 0002
 - **An index on plot creation dates**: only if the home screen is still slow on the live server after spec 0002 · from spec 0002
+- **Stage and type on sale documents and the import**: printed PDF and Word, and optional import columns · needs a decision · from spec 0003
+- **A printable plot counts report**: a separate summary page, only if management asks · from spec 0003
 
 ## Legend
 
