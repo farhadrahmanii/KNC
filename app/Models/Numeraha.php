@@ -31,52 +31,11 @@ class Numeraha extends Model
         'description',
         // 'customer_id',
         'numera_type',
-        'stage_id',
-        'plot_type',
     ];
 
     protected $casts = [
         'documents' => 'array',
     ];
-
-    /** Plot sizes, stored in `numera_type`. */
-    public const SIZES = [
-        '10 بسوه ای' => '10 بسوه ای',
-        '9 بسوه ای' => '9 بسوه ای',
-        '8 بسوه ای' => '8 بسوه ای',
-        '7 بسوه ای' => '7 بسوه ای',
-        '6 بسوه ای' => '6 بسوه ای',
-        '5 بسوه ای' => '5 بسوه ای',
-        '4 بسوه ای' => '4 بسوه ای',
-        '3 بسوه ای' => '3 بسوه ای',
-        '2.5 بسوه ای' => '2.5 بسوه ای',
-        'بلندـمنزل' => 'بلند منزل',
-    ];
-
-    /** Plot types, stored by code in `plot_type`. */
-    public const PLOT_TYPES = [
-        'HD' => 'لوړ تراکم',
-        'MD' => 'منځنی تراکم',
-        'LD' => 'ټیټ تراکم',
-        'MUR' => 'ګډ استوګنځی',
-        'CC' => 'مرکزي سوداګریز',
-        'SCH' => 'ښوونځي',
-        'HC' => 'کلینیکونه او روغتونونه',
-        'LC' => 'محلي سوداګریز',
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    public static function plotTypeOptions(): array
-    {
-        return collect(self::PLOT_TYPES)->map(fn (string $label, string $code): string => $code.' · '.$label)->all();
-    }
-
-    public function stage(): BelongsTo
-    {
-        return $this->belongsTo(Stage::class);
-    }
 
     public function Customers(): BelongsToMany
     {

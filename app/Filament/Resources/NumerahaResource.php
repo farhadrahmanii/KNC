@@ -3,10 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\NumerahaResource\Pages;
-use App\Filament\Resources\NumerahaResource\Pages\ListNumerahas;
 use App\Filament\Resources\NumerahaResource\RelationManagers\CustomersRelationManager;
 use App\Models\Numeraha;
-use App\Models\Stage;
 use Awcodes\FilamentBadgeableColumn\Components\Badge;
 use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
 use Filament\Forms;
@@ -69,21 +67,7 @@ class NumerahaResource extends Resource
                 SoftDeletingScope::class, // only if soft deleting is also active, otherwise it can be ommitted
                 ArchivableScope::class,
             ])
-            ->with(['sales', 'stage']);
-    }
-
-    /**
-     * One condition for a stage, type, or size filter: `none` means the plot has no value yet.
-     */
-    public static function whereFilterValue(Builder $query, string $column, mixed $value): Builder
-    {
-        if (blank($value)) {
-            return $query;
-        }
-
-        return $value === 'none'
-            ? $query->whereNull($column)
-            : $query->where($column, $value);
+            ->with('sales');
     }
 
     public static function form(Form $form): Form
@@ -109,37 +93,6 @@ class NumerahaResource extends Resource
                             ->required()
                             ->maxLength(191),
                     ])->columns(2),
-                    Grid::make()->schema([
-                        Forms\Components\Select::make('stage_id')
-                            ->label('پړاو')
-                            ->relationship('stage', 'number', fn (Builder $query) => $query->orderBy('number'))
-                            ->getOptionLabelFromRecordUsing(fn (Stage $record): string => $record->label)
-                            ->searchable()
-                            ->preload()
-                            ->required(fn (string $operation): bool => $operation === 'create')
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('number')
-                                    ->label('د پړاو شمېره')
-                                    ->integer()
-                                    ->minValue(1)
-                                    ->maxValue(65535)
-                                    ->required()
-                                    ->unique('stages', 'number')
-                                    ->validationMessages(['unique' => 'دا پړاو مخکې ثبت شوی دی.']),
-                            ]),
-                        Forms\Components\Select::make('plot_type')
-                            ->label('د نمرې ډول')
-                            ->options(Numeraha::plotTypeOptions())
-                            ->searchable()
-                            ->required(fn (string $operation): bool => $operation === 'create'),
-                        Forms\Components\Select::make('numera_type')
-                            ->label('د نمرې اندازه')
-                            ->placeholder('د نمرې اندازه')
-                            ->prefixIcon('heroicon-o-chat-bubble-bottom-center-text')
-                            ->options(Numeraha::SIZES)
-                            ->required()
-                            ->searchable(),
-                    ])->columns(3),
                     Forms\Components\RichEditor::make('description')
                         ->label('اضافی معلومات')
                         ->placeholder('اضافی معلومات')
@@ -169,6 +122,24 @@ class NumerahaResource extends Resource
                             ->required()
                             ->placeholder('د نمری (ځمکی) غرب طرف')
                             ->maxLength(191),
+                        Forms\Components\Select::make('numera_type')
+                            ->label('د نمری (ځمکی) تفصیل')
+                            ->placeholder('د نمری (ځمکی) تفصیل')
+                            ->prefixIcon('heroicon-o-chat-bubble-bottom-center-text')
+                            ->options([
+                                '10 بسوه ای' => '10 بسوه ای',
+                                '9 بسوه ای' => '9 بسوه ای',
+                                '8 بسوه ای' => '8 بسوه ای',
+                                '7 بسوه ای' => '7 بسوه ای',
+                                '6 بسوه ای' => '6 بسوه ای',
+                                '5 بسوه ای' => '5 بسوه ای',
+                                '4 بسوه ای' => '4 بسوه ای',
+                                '3 بسوه ای' => '3 بسوه ای',
+                                '2.5 بسوه ای' => '2.5 بسوه ای',
+                                'بلندـمنزل' => 'بلند منزل',
+                            ])
+                            ->required()
+                            ->searchable(),
                         Forms\Components\TextInput::make('date')
                             ->label('نیټه')
                             ->default(now()->toDateString())
@@ -265,19 +236,9 @@ class NumerahaResource extends Resource
                             ->color('success')
                             ->visible(fn ($record) => $record->customers()->count() > 0),
                     ]),
-                Tables\Columns\TextColumn::make('stage.label')
-                    ->label('پړاو')
-                    ->placeholder('بې پړاوه')
-                    ->toggleable(),
-                Tables\Columns\TextColumn::make('plot_type')
-                    ->label('د نمرې ډول')
-                    ->formatStateUsing(fn (string $state): string => Numeraha::plotTypeOptions()[$state] ?? $state)
-                    ->placeholder('بې ډوله')
-                    ->sortable()
-                    ->toggleable(),
                 Tables\Columns\TextColumn::make('numera_type')
                     ->sortable()
-                    ->label('د نمرې اندازه')
+                    ->label(' تفصیل')
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('Land_Area')
@@ -308,27 +269,6 @@ class NumerahaResource extends Resource
             ])
             ->filters(
                 [
-                    SelectFilter::make('stage')
-                        ->label('پړاو')
-                        ->placeholder('ټول پړاوونه')
-                        ->options(fn (): array => Stage::query()->orderBy('number')->get()
-                            ->mapWithKeys(fn (Stage $stage): array => [$stage->id => $stage->label])
-                            ->put('none', 'بې پړاوه')
-                            ->all())
-                        ->searchable()
-                        ->query(fn (Builder $query, array $data): Builder => static::whereFilterValue($query, 'numerahas.stage_id', $data['value'] ?? null))
-                        ->modifyFormFieldUsing(fn (Forms\Components\Select $field) => $field
-                            ->afterStateUpdated(fn (Forms\Set $set) => $set('../plot_type.value', null))),
-                    SelectFilter::make('plot_type')
-                        ->label('د نمرې ډول')
-                        ->placeholder('ټول ډولونه')
-                        ->options(Numeraha::plotTypeOptions() + ['none' => 'بې ډوله'])
-                        ->query(fn (Builder $query, array $data): Builder => static::whereFilterValue($query, 'numerahas.plot_type', $data['value'] ?? null)),
-                    SelectFilter::make('size')
-                        ->label('د نمرې اندازه')
-                        ->placeholder('ټولې اندازې')
-                        ->options(fn (ListNumerahas $livewire): array => $livewire->sizeOptionsWithCounts())
-                        ->query(fn (Builder $query, array $data): Builder => static::whereFilterValue($query, 'numerahas.numera_type', $data['value'] ?? null)),
                     ArchivedFilter::make(),
                     // SelectFilter::make('customer')
                     //     ->label('به اساس مشتری')
@@ -349,16 +289,8 @@ class NumerahaResource extends Resource
                     //         $query->where('customer_id', '=', 0)
                     //             ->orWhereNull('customer_id');
                     //     })),
-                ],
-                layout: FiltersLayout::AboveContent,
+                ]
             )
-            ->filtersFormColumns(5)
-            ->emptyStateActions([
-                Tables\Actions\Action::make('clearFilters')
-                    ->label('فلترونه پاک کړی')
-                    ->icon('heroicon-o-x-mark')
-                    ->action(fn (ListNumerahas $livewire) => $livewire->removeTableFilters()),
-            ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\Action::make('downloadInvoice')
@@ -426,13 +358,6 @@ class NumerahaResource extends Resource
     {
         return [
             CustomersRelationManager::class,
-        ];
-    }
-
-    public static function getWidgets(): array
-    {
-        return [
-            NumerahaResource\Widgets\PlotCounts::class,
         ];
     }
 
