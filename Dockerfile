@@ -42,7 +42,8 @@ RUN echo '#!/bin/sh' > /usr/local/bin/docker-entrypoint.sh \
     && echo 'mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views bootstrap/cache' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'chown -R www-data:www-data storage bootstrap/cache' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'chmod -R 775 storage bootstrap/cache' >> /usr/local/bin/docker-entrypoint.sh \
-    && echo 'if [ -f .env ] && ! grep -q "APP_KEY=base64" .env; then php artisan key:generate --force; fi' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'if [ ! -f .env ]; then cp .env.example .env; fi' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'if [ -z "$APP_KEY" ] && ! grep -q "APP_KEY=base64" .env; then php artisan key:generate --force; fi' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'php artisan migrate --force' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'php artisan config:clear' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'php artisan cache:clear' >> /usr/local/bin/docker-entrypoint.sh \
