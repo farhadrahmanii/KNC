@@ -29,14 +29,14 @@ WORKDIR /var/www/html
 # Copy composer files first to leverage Docker layer caching
 COPY composer.json composer.lock ./
 
-# Install PHP dependencies without running scripts
+# Install PHP dependencies without running scripts to prevent artisan failure during build
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist
 
 # Copy the rest of the application code
 COPY . .
 
-# Generate optimized autoload files
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+# Generate optimized autoload files WITHOUT running scripts
+RUN composer dump-autoload --optimize --no-dev --no-interaction --no-scripts
 
 # Set correct permissions for storage and bootstrap cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
