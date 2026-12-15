@@ -7,26 +7,46 @@ services:
       dockerfile: Dockerfile
     container_name: knc-app
     restart: always
+    env_file:
+      - .env
     volumes:
       - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - knc-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.knc.rule=Host(`omarzaymis.com`)"
+      - "traefik.http.routers.knc.entrypoints=websecure"
+      - "traefik.http.routers.knc.tls.certresolver=letsencrypt"
+      - "traefik.http.services.knc.loadbalancer.server.port=9000"
 
-  db:
-    image: mysql:8.0
-    container_name: knc-db
+  mysql:
+    image: mysql:8.4
+    container_name: knc-mysql
     restart: always
     environment:
-      MYSQL_DATABASE: knc
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: knc_database
+      MYSQL_USER: knc
+      MYSQL_RANDOM_ROOT_PASSWORD: 'true'
+    env_file:
+      - .env
     volumes:
-      - db_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     networks:
       - knc-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   knc-network:
     driver: bridge
 
 volumes:
-  db_data:
+  mysql_data:
+    driver: local
