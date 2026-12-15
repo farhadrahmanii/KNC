@@ -1,5 +1,5 @@
-# PHP 8.2 & Laravel Dockerfile
-FROM php:8.2-fpm
+# PHP 8.4 & Laravel Dockerfile
+FROM php:8.4-fpm
 
 # Install system dependencies & PHP extensions prerequisites
 RUN apt-get update && apt-get install -y \
@@ -29,7 +29,7 @@ WORKDIR /var/www/html
 # Copy composer files first to leverage Docker layer caching
 COPY composer.json composer.lock ./
 
-# Install PHP dependencies without running scripts to prevent artisan failure during build
+# Install PHP dependencies without running scripts
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist
 
 # Copy the rest of the application code
