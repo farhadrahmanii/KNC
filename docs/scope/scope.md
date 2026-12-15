@@ -24,6 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 11 | Office extras | Already built | existing |
 | 12 | Moving between screens | Release 1 | in-progress |
 | 13 | A faster home screen | Release 1 | in-progress |
+| 14 | Plot stages and categories management | Release 1 | in-progress |
 | 14 | Daily lists | Release 2 | planned |
 | 15 | Opening and saving a record | Release 3 | planned |
 
@@ -100,6 +101,17 @@ The home screen is the first thing staff see. Its counts and charts should show 
    - [ ] One feature test, then check by hand on the live server (AC-1 to AC-8)
 spec [0002](../specs/0002-faster-home-screen.md)
 code in `app/Filament/Widgets/`
+
+### 14. Plot stages and categories management · in-progress
+Manage plot stages, plot categories (HD, MD, LD, MUR, CC, Schools, Clinics, LC), counts, and stage ownership roles.
+**Done when:** each stage displays its category breakdown and only authorized stage owners can view and manage their assigned plots.
+- [x] Design it (spec): `/architect plot stages and categories management`
+- [ ] Build it: `/develop plot stages and categories management`
+   - [ ] Add owner relation to stages (AC-4)
+   - [ ] Restrict query visibility based on stage ownership (AC-1)
+   - [ ] Implement per-stage category breakdown and counts (AC-2, AC-3)
+spec [0001](../specs/0001-plot-stages-categories/index.md)
+code in `app/Filament/Resources/NumerahaResource.php`
 
 ## Release 2: Daily lists
 

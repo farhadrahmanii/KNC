@@ -115,19 +115,15 @@ class AdminPanelProvider extends PanelProvider
                     ->setNavigationGroup('Group Profile')
                     ->setIcon('heroicon-o-user')
                     ->setSort(10)
-                    ->canAccess(fn () => auth()->user()->id === 1)
+                    ->canAccess(fn () => auth()->check() && auth()->user()->id === 1)
                     ->shouldRegisterNavigation(false)
                     ->shouldShowDeleteAccountForm(false)
-                    ->shouldShowSanctumTokens()
-                    ->shouldShowBrowserSessionsForm()
-                    ->shouldShowAvatarForm()
                     ->shouldShowSanctumTokens(
-                        condition: fn () => auth()->user()->id === 1, //optional
+                        condition: fn () => auth()->check() && auth()->user()->id === 1,
                     )->shouldShowBrowserSessionsForm(
-                        fn () => auth()->user()->id === 1, //optional
-                        //OR
-                        false //optional
-                    ),
+                        fn () => auth()->check() && auth()->user()->id === 1,
+                    )
+                    ->shouldShowAvatarForm(),
                 \Okeonline\FilamentArchivable\FilamentArchivablePlugin::make(),
                 SpotlightPlugin::make(),
                 FilamentSpatieLaravelBackupPlugin::make()

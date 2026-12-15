@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: knc-app
+    restart: always
+    volumes:
+      - .:/var/www/html
+    networks:
+      - knc-network
+
+  db:
+    image: mysql:8.0
+    container_name: knc-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: knc
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - knc-network
+
+networks:
+  knc-network:
+    driver: bridge
+
+volumes:
+  db_data:
