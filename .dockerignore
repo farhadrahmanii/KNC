@@ -1,0 +1,13 @@
+vendor/
+.git/
+.env
+.idea/
+.vscode/
+storage/logs/*
+storage/framework/cache/*
+storage/framework/views/*
+node_modules/
+tests/
+Dockerfile
+docker-compose.yml
+.github/

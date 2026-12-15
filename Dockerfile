@@ -42,6 +42,15 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction --no-scripts
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
+# Create entrypoint script to handle APP_KEY and cache clearing on startup
+RUN echo '#!/bin/sh' > /usr/local/bin/docker-entrypoint.sh \
+    && echo 'if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'if ! grep -q "APP_KEY=base64" .env 2>/dev/null; then php artisan key:generate --force; fi' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'php artisan config:clear' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'php artisan cache:clear' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'exec php-fpm' >> /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 80
 
-CMD ["php-fpm"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
