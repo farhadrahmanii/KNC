@@ -1,5 +1,4 @@
 # PHP 8.2 & Laravel Dockerfile
-
 FROM php:8.2-fpm
 
 # Install system dependencies
@@ -26,16 +25,21 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy application files
+# Copy only composer files first
+COPY composer.json composer.lock ./
+
+# Install PHP dependencies without scripts to prevent artisan failure during build
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+# Copy the rest of the application
 COPY . .
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Run scripts after copying
+RUN composer dump-autoload --optimize
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Expose port 80
 EXPOSE 80
 
 CMD ["php-fpm"]
