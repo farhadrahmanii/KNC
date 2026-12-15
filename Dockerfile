@@ -1,7 +1,7 @@
 # PHP 8.2 & Laravel Dockerfile
 FROM php:8.2-fpm
 
-# Install system dependencies
+# Install system dependencies & PHP extensions prerequisites
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -10,14 +10,15 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zip \
     unzip \
+    libicu-dev \
+    libzip-dev \
     nginx \
-    supervisor
+    supervisor \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+# Install PHP extensions required by Laravel & Filament
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -25,20 +26,21 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy only composer files first
+# Copy composer files first to leverage Docker layer caching
 COPY composer.json composer.lock ./
 
-# Install PHP dependencies without scripts to prevent artisan failure during build
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+# Install PHP dependencies without running scripts
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist
 
-# Copy the rest of the application
+# Copy the rest of the application code
 COPY . .
 
-# Run scripts after copying
-RUN composer dump-autoload --optimize
+# Generate optimized autoload files
+RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-# Set permissions
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Set correct permissions for storage and bootstrap cache
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 EXPOSE 80
 
