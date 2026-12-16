@@ -122,11 +122,12 @@ Plots, customers, sales, and income are the lists staff open every day.
 
 ## Release 3: Open and save
 
-### 15. Opening and saving a record · planned · needs a decision
-Opening a plot or a sale, and saving a change, is part of daily work.
-**Done when:** on the live server, opening and saving a plot, and opening and saving a sale, each finish within a couple of seconds, and the saved record matches what was entered.
-- [ ] Design it (spec): `/architect opening and saving a record`
-
+### 16. Hostinger VPS Docker deployment · planned · needs a decision
+Containerize the KNC application with PHP 8.4 and MySQL 8.4 for one click Hostinger VPS deployment.
+**Done when:** the application runs successfully in the Hostinger Docker Manager with automated key generation and persistent storage.
+- [ ] Design it (spec): `/architect hostinger vps docker deployment`
+spec [0003](../specs/0003-hostinger-docker-deployment/index.md)
+code in `Dockerfile`, `docker-compose.yml`
 ## Deferred
 
 Out of scope for this pass, kept so the plan stays honest.
