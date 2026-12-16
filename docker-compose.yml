@@ -9,19 +9,11 @@ services:
     restart: always
     env_file:
       - .env
-    volumes:
-      - .:/var/www/html
     depends_on:
       mysql:
         condition: service_healthy
     networks:
       - knc-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.knc.rule=Host(`omarzaymis.com`)"
-      - "traefik.http.routers.knc.entrypoints=websecure"
-      - "traefik.http.routers.knc.tls.certresolver=letsencrypt"
-      - "traefik.http.services.knc.loadbalancer.server.port=9000"
 
   mysql:
     image: mysql:8.4
@@ -43,10 +35,29 @@ services:
       timeout: 5s
       retries: 5
 
-networks:
-  knc-network:
-    driver: bridge
+  web:
+    image: traefik:v3.3
+    container_name: knc-web
+    restart: always
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+      - --certificatesresolvers.letsencrypt.acme.email=admin@omarzaymis.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+    ports:
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    networks:
+      - knc-network
 
 volumes:
   mysql_data:
-    driver: local
+  letsencrypt:
+
+networks:
+  knc-network:
+    driver: bridge
