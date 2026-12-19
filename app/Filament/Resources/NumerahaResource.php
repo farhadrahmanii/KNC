@@ -92,7 +92,19 @@ class NumerahaResource extends Resource
                             ->autofocus()
                             ->required()
                             ->maxLength(191),
-                    ])->columns(2),
+                        Forms\Components\TextInput::make('parcel_area')
+                            ->label('پارسل مساحت (Parcel Area)')
+                            ->placeholder('پارسل مساحت')
+                            ->numeric()
+                            ->prefix(' متر مربع (m2)')
+                            ->maxLength(191),
+                        Forms\Components\TextInput::make('building_area')
+                            ->label('د ودانی مساحت')
+                            ->placeholder('د ودانی مساحت')
+                            ->numeric()
+                            ->prefix(' متر مربع (m2)')
+                            ->maxLength(191),
+                    ])->columns(3),
                     Forms\Components\RichEditor::make('description')
                         ->label('اضافی معلومات')
                         ->placeholder('اضافی معلومات')
@@ -223,7 +235,7 @@ class NumerahaResource extends Resource
                 //     ->label('شپژم قسط')
                 //     ->sortable()
                 //     ->searchable(),
-                //////////////////////////////////////////////////////////////////
+                // ////////////////////////////////////////////////////////////////
                 Tables\Columns\TextColumn::make('numera_id')
                     ->sortable()
                     ->toggleable(),
@@ -244,6 +256,16 @@ class NumerahaResource extends Resource
                 Tables\Columns\TextColumn::make('Land_Area')
                     ->sortable()
                     ->label('د نمری مساحت')
+                    ->searchable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('parcel_area')
+                    ->sortable()
+                    ->label('پارسل مساحت')
+                    ->searchable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('building_area')
+                    ->sortable()
+                    ->label('د ودانی مساحت')
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('description')
@@ -349,7 +371,19 @@ class NumerahaResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    // Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\BulkAction::make('archive')
+                        ->label('ټول انتخاب شوی آرشیف کړی')
+                        ->color('warning')
+                        ->icon('heroicon-o-archive-box-arrow-down')
+                        ->action(fn ($records) => $records->each->archive())
+                        ->requiresConfirmation(),
+                    Tables\Actions\BulkAction::make('unarchive')
+                        ->label('د انتخاب شویو آرشیف لغوه کړی')
+                        ->color('success')
+                        ->icon('heroicon-o-archive-box')
+                        ->action(fn ($records) => $records->each->unarchive())
+                        ->requiresConfirmation(),
                 ]),
             ]);
     }

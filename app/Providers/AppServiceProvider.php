@@ -40,7 +40,12 @@ class AppServiceProvider extends ServiceProvider
     {
         LanguageSwitch::configureUsing(function (LanguageSwitch $switch) {
             $switch
-                ->locales(['per', 'en', 'ps']); // also accepts a closure
+                ->locales(['fa', 'en', 'ps'])
+                ->labels([
+                    'fa' => 'فارسی',
+                    'en' => 'English',
+                    'ps' => 'پښتو',
+                ]);
         });
         Schema::defaultStringLength(191);
 

@@ -51,7 +51,7 @@ return [
             "label" => "English",
             "flag" => "us"
         ],
-        "per" => [
+        "fa" => [
             "label" => "Persian",
             "flag" => "af"
         ],

@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Backups;
+use App\Http\Middleware\MapStoredPersianLocale;
 use App\Support\PlotSidebarCounts;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -16,6 +17,8 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Guava\FilamentKnowledgeBase\KnowledgeBasePlugin;
+use Hasnayeen\Themes\Http\Middleware\SetTheme;
+use Hasnayeen\Themes\ThemesPlugin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -26,9 +29,12 @@ use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin;
 use Joaopaulolndev\FilamentEditProfile\Pages\EditProfilePage;
+use Okeonline\FilamentArchivable\FilamentArchivablePlugin;
 use pxlrbt\FilamentSpotlight\SpotlightPlugin;
 use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
+use TomatoPHP\FilamentPWA\FilamentPWAPlugin;
 use TomatoPHP\FilamentSettingsHub\Facades\FilamentSettingsHub;
+use TomatoPHP\FilamentSettingsHub\FilamentSettingsHubPlugin;
 use TomatoPHP\FilamentSettingsHub\Services\Contracts\SettingHold;
 
 class AdminPanelProvider extends PanelProvider
@@ -101,8 +107,9 @@ class AdminPanelProvider extends PanelProvider
                 VerifyCsrfToken::class,
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
+                MapStoredPersianLocale::class,
                 DispatchServingFilamentEvent::class,
-                \Hasnayeen\Themes\Http\Middleware\SetTheme::class,
+                SetTheme::class,
             ])
             ->authMiddleware([
                 Authenticate::class,
@@ -124,15 +131,15 @@ class AdminPanelProvider extends PanelProvider
                         fn () => auth()->check() && auth()->user()->id === 1,
                     )
                     ->shouldShowAvatarForm(),
-                \Okeonline\FilamentArchivable\FilamentArchivablePlugin::make(),
+                FilamentArchivablePlugin::make(),
                 SpotlightPlugin::make(),
                 FilamentSpatieLaravelBackupPlugin::make()
                     ->usingPage(Backups::class)
                     ->usingPolingInterval('10s')
                     ->timeout(120),
-                \TomatoPHP\FilamentPWA\FilamentPWAPlugin::make(),
-                \TomatoPHP\FilamentSettingsHub\FilamentSettingsHubPlugin::make(),
-                \Hasnayeen\Themes\ThemesPlugin::make(),
+                FilamentPWAPlugin::make(),
+                FilamentSettingsHubPlugin::make(),
+                ThemesPlugin::make(),
                 KnowledgeBasePlugin::make(),
             ])
             ->databaseNotifications()

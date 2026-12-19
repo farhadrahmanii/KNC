@@ -163,7 +163,7 @@ In-app help lives in `docs/{ps,en,de}/` and shows on the `/kb` knowledge base pa
 
 ## Localization
 
-- The default locale is `ps` (`APP_LOCALE` overrides it). The fallback is `en`. The language switch lists `per`, `en`, `ps`.
+- The default locale is `ps` (`APP_LOCALE` overrides it). The fallback is `en`. The language switch lists `fa`, `en`, `ps`. Persian is `fa`. The old code `per` is not a valid locale for PHP number formatting, and `MapStoredPersianLocale` rewrites a stored `per` to `fa`.
 - The timezone is `Asia/Kabul` (`APP_TIMEZONE`).
 - The admin is right to left. Use `tailwindcss-rtl` utilities and test layouts in RTL.
 - Phone inputs convert Eastern Arabic digits to Latin with an `oninput` handler. Keep that when you copy a phone field.

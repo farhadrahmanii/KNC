@@ -4,6 +4,7 @@ namespace App\Filament\Resources\NumerahaResource\Pages;
 
 use App\Filament\Resources\NumerahaResource;
 use App\Imports\MyNumerahaImport;
+use EightyNine\ExcelImport\ExcelImportAction;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
@@ -33,12 +34,17 @@ class ListNumerahas extends ListRecords
             //     ->extraAttributes([
             //         'x-ref' => 'create_button', // Reference for the button
             //     ]),
-            \EightyNine\ExcelImport\ExcelImportAction::make()
+            ExcelImportAction::make()
                 // ->color("primary")
                 ->icon('heroicon-o-arrow-up-tray')
                 // ->successMessage("Data imported successfully!")
                 ->label('اپلوډ کړی')
                 ->use(MyNumerahaImport::class),
+            Actions\Action::make('downloadTemplate')
+                ->label('د ایکسل نمونی ډانلوډ')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->url(asset('numeraha_import_template.xlsx'))
+                ->openUrlInNewTab(),
             Actions\CreateAction::make()
                 ->label('نوی نمره ثبت کړی'),
         ];

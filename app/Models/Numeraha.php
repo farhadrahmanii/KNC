@@ -19,6 +19,8 @@ class Numeraha extends Model
     protected $fillable = [
         'numera_id',
         'Land_Area',
+        'parcel_area',
+        'building_area',
         'date',
         // 'tarifa_no',
         // 'numera_price',
