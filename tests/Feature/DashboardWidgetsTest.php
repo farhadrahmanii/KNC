@@ -115,7 +115,7 @@ class DashboardWidgetsTest extends TestCase
             return $this->getStats();
         })->call(new StatsOverview);
 
-        return $stats[4]->getValue();
+        return $stats[2]->getValue();
     }
 
     private function plot(Carbon $createdAt): Numeraha

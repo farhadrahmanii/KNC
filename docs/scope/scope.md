@@ -16,7 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Customers | Already built | existing |
 | 4 | Sales | Already built | existing |
 | 5 | Income | Already built | existing |
-| 6 | Finance | Already built | existing |
+| 6 | Finance | Removed | removed |
 | 7 | Markets | Already built | existing |
 | 8 | Users | Already built | existing |
 | 9 | Sale documents | Already built | existing |
@@ -50,9 +50,8 @@ code in `app/Filament/Resources/CustomerNumerahaResource.php`
 The same sales, shown as money coming in.
 code in `app/Filament/Resources/NumerahaIncomeResource.php`
 
-### 6. Finance · existing
-Expenses and the ledger.
-code in `app/Filament/Resources/FinanceResource.php`
+### 6. Finance · removed
+The expense screen was removed. The `finances` table is kept. Income stays in `NumerahaIncomeResource`.
 
 ### 7. Markets · existing
 The markets the office tracks.

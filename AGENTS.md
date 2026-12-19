@@ -53,7 +53,7 @@ Small edit        → AGENTS.md → edit → pint → manual check in /admin
 | **Customers** | `Customers` | `customers` | `CustomersResource` |
 | **Sales** (customer + plot + payments + files) | `CustomerNumeraha` | `customer_numerahas` | `CustomerNumerahaResource` |
 | **Income** (same sale model, money view) | `CustomerNumeraha` | `customer_numerahas` | `NumerahaIncomeResource` |
-| **Finance** (expenses and ledger rows) | `Finance` | `finances` | `FinanceResource` |
+| **Finance** (expenses and ledger rows) | `Finance` | `finances` | no resource (screen removed, table kept) |
 | **Markets** | `Markets` | `markets` | `MarketsResource` |
 | **Employees** | `Employees` | `employees` | no resource (screen removed, table kept) |
 | **Users** | `User` | `users` | `UserResource` |

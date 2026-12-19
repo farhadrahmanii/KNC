@@ -5,10 +5,8 @@ namespace Database\Seeders;
 use App\Models\CustomerNumeraha;
 use App\Models\Customers;
 use App\Models\Employees;
-use App\Models\Finance;
 use App\Models\Markets;
 use App\Models\Numeraha;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -84,7 +82,6 @@ class SampleDataSeeder extends Seeder
             $sold = $this->seedSales($plots, $customers);
             $this->seedMarkets($sold);
             $this->seedEmployees();
-            $this->seedFinance();
             $this->archiveTwoUnsoldPlots($plots, $sold);
         });
 
@@ -277,41 +274,6 @@ class SampleDataSeeder extends Seeder
                 'end_date_of_contract' => $start->addYears(2)->toDateString(),
                 'phone_number' => '07970000'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
                 'Address' => 'کابل، '.self::VILLAGES[$index % count(self::VILLAGES)],
-            ]);
-        }
-    }
-
-    private function seedFinance(): void
-    {
-        $userId = User::query()->orderBy('id')->value('id');
-        if ($userId === null) {
-            $this->command->warn('No user exists, so no finance rows were added.');
-
-            return;
-        }
-
-        $expenses = [
-            ['سمنټ (بوجۍ)', 120, 450, 0, 0],
-            ['سیخ (ټن)', 3, 52000, 0, 0],
-            ['د سړک جوړولو کرایه', 1, 0, 1, 2500],
-            ['د دفتر کرایه', 1, 35000, 0, 0],
-            ['تیل (لیتر)', 200, 75, 0, 0],
-            ['د اوبو څاه', 1, 0, 1, 4200],
-            ['برښنا بل', 1, 8200, 0, 0],
-            ['د نقشی جوړول', 1, 0, 1, 900],
-        ];
-
-        foreach ($expenses as $index => [$item, $quantity, $unitAfghani, $dollars, $dollarUnit]) {
-            Finance::create([
-                'description' => '<p>'.$item.'</p>',
-                'quantity' => $quantity,
-                'unit' => $unitAfghani,
-                'dollor' => $dollars,
-                'dollor_unit' => $dollarUnit,
-                'dollor_price' => 71,
-                'phone_number' => 799100000 + $index,
-                'user_id' => $userId,
-                'date_purchase' => CarbonImmutable::now()->subDays(($index + 1) * 11)->toDateString(),
             ]);
         }
     }

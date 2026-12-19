@@ -8,9 +8,9 @@ use Filament\Widgets\ChartWidget;
 
 class NumeraStatus extends ChartWidget
 {
-    protected static ?string $heading = 'د نمری (ځمکی) پلورل';
+    protected static ?string $heading = 'د ځمکو د پلور وضعیت';
 
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 4;
 
     protected static ?string $pollingInterval = null;
 
@@ -35,16 +35,16 @@ class NumeraStatus extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'پلورل شوی نمری',
+                    'label' => 'پلورل شوې نمرې',
                     'data' => array_values($sold),
-                    'borderColor' => 'rgba(54, 162, 235, 1)',
-                    'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
+                    'borderColor' => 'rgba(34, 197, 94, 1)',
+                    'backgroundColor' => 'rgba(34, 197, 94, 0.5)',
                 ],
                 [
-                    'label' => 'پاتی نمری',
+                    'label' => 'پاتې نمرې',
                     'data' => array_values($unsold),
-                    'borderColor' => 'rgba(255, 99, 132, 1)',
-                    'backgroundColor' => 'rgba(255, 99, 132, 0.2)',
+                    'borderColor' => 'rgba(234, 179, 8, 1)',
+                    'backgroundColor' => 'rgba(234, 179, 8, 0.5)',
                 ],
             ],
             'labels' => array_map(fn (int $month): string => Carbon::create(null, $month, 1)->format('M'), range(1, 12)),

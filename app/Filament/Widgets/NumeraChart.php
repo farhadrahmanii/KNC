@@ -9,7 +9,7 @@ use Filament\Widgets\ChartWidget;
 
 class NumeraChart extends ChartWidget
 {
-    protected static ?string $heading = 'د نمرو (ځمکو) ثبت ';
+    protected static ?string $heading = 'د نمرو (ځمکو) د ثبت میاشتنی راپور';
 
     protected static ?int $sort = 2;
 
@@ -29,8 +29,12 @@ class NumeraChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'نمره (ځمکی) د میاشتی په اساس',
+                    'label' => 'ثبت شوې نمرې',
                     'data' => array_values($registered),
+                    'borderColor' => 'rgba(14, 165, 233, 1)',
+                    'backgroundColor' => 'rgba(14, 165, 233, 0.1)',
+                    'fill' => true,
+                    'tension' => 0.3,
                 ],
             ],
             'labels' => array_map(fn (int $month): string => Carbon::create(null, $month, 1)->format('M'), range(1, 12)),
