@@ -135,8 +135,8 @@ class NumerahaResource extends Resource
                             ->placeholder('د نمری (ځمکی) غرب طرف')
                             ->maxLength(191),
                         Forms\Components\Select::make('numera_type')
-                            ->label('د نمری (ځمکی) تفصیل')
-                            ->placeholder('د نمری (ځمکی) تفصیل')
+                            ->label('نوعیت')
+                            ->placeholder('نوعیت')
                             ->prefixIcon('heroicon-o-chat-bubble-bottom-center-text')
                             ->options([
                                 'HD' => 'HD',
@@ -243,7 +243,7 @@ class NumerahaResource extends Resource
                     ]),
                 Tables\Columns\TextColumn::make('numera_type')
                     ->sortable()
-                    ->label(' تفصیل')
+                    ->label('نوعیت')
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('Land_Area')
@@ -290,12 +290,16 @@ class NumerahaResource extends Resource
                     //     ->relationship('customers', 'name'),
                     //  layout: FiltersLayout::AboveContent
                     SelectFilter::make('numera_type')
-                        ->label('د نمری (ځمکی) تفصیل')
+                        ->label('نوعیت')
                         ->options([
                             'HD' => 'HD',
                             'MD' => 'MD',
                             'LD' => 'LD',
-                        ]),
+                        ])
+                        ->query(fn (Builder $query, array $data): Builder => $query->when(
+                            $data['value'] ?? null,
+                            fn (Builder $query, string $type): Builder => $query->ofType($type),
+                        )),
                     TernaryFilter::make('پلورل شوی نمری (ځمکی)')
                         ->label('د نمرو (ځمکو) فلتر')
                         ->placeholder('د فلتر انتخاب')
@@ -392,6 +396,13 @@ class NumerahaResource extends Resource
     {
         return [
             CustomersRelationManager::class,
+        ];
+    }
+
+    public static function getWidgets(): array
+    {
+        return [
+            NumerahaResource\Widgets\PlotStatsOverview::class,
         ];
     }
 

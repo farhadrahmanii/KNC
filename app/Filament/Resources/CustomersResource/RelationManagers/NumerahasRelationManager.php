@@ -6,22 +6,15 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-
-use Filament\Forms\Components\Card;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Tabs\Tab;
-use Filament\Tables\Filters\Filter;
-use Illuminate\Support\HtmlString;
-use App\Models\Customers;
 
 class NumerahasRelationManager extends RelationManager
 {
     protected static string $relationship = 'numerahas';
-    protected static ?string $title = 'د پاسنی مشتری ټولی مربوطه ځمکی';
 
+    protected static ?string $title = 'د پاسنی مشتری ټولی مربوطه ځمکی';
 
     public function form(Form $form): Form
     {
@@ -46,7 +39,7 @@ class NumerahasRelationManager extends RelationManager
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('numera_type')
                     ->sortable()
-                    ->label('تفصیل')
+                    ->label('نوعیت')
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('date')
@@ -62,8 +55,7 @@ class NumerahasRelationManager extends RelationManager
                     ->searchable(),
                 Tables\Columns\ImageColumn::make('Customer_image')
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('د مشتری عکس')
-                ,
+                    ->label('د مشتری عکس'),
                 Tables\Columns\TextColumn::make('documents')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label('اسناد')
@@ -99,25 +91,25 @@ class NumerahasRelationManager extends RelationManager
                         $max = $data['max_due_price'] ?? null;
 
                         // Filter logic
-                        return $query->when($min !== null, fn($query) => $this->whereAmountDue($query, '>=', $min))
-                            ->when($max !== null, fn($query) => $this->whereAmountDue($query, '<=', $max));
+                        return $query->when($min !== null, fn ($query) => $this->whereAmountDue($query, '>=', $min))
+                            ->when($max !== null, fn ($query) => $this->whereAmountDue($query, '<=', $max));
                     })
                     ->indicateUsing(function (array $data): array {
                         // Display current filter range
                         $indicators = [];
 
                         if ($data['min_due_price'] ?? null) {
-                            $indicators['min_due_price'] = 'Min Due Price: $' . $data['min_due_price'];
+                            $indicators['min_due_price'] = 'Min Due Price: $'.$data['min_due_price'];
                         }
 
                         if ($data['max_due_price'] ?? null) {
-                            $indicators['max_due_price'] = 'Max Due Price: $' . $data['max_due_price'];
+                            $indicators['max_due_price'] = 'Max Due Price: $'.$data['max_due_price'];
                         }
 
                         return $indicators;
                     }),
                 Filter::make('ټول قرزداران')
-                    ->query(fn(Builder $query) => $this->whereAmountDue($query, '>', 0)),
+                    ->query(fn (Builder $query) => $this->whereAmountDue($query, '>', 0)),
             ])
             ->headerActions([
                 // Tables\Actions\CreateAction::make(),

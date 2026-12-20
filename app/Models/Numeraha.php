@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,14 @@ class Numeraha extends Model
     public function sales(): HasMany
     {
         return $this->hasMany(CustomerNumeraha::class, 'numeraha_id');
+    }
+
+    /**
+     * Stored values carry plot numbers (e.g. "HD26,HD25"), so match on contains, not equals.
+     */
+    public function scopeOfType(Builder $query, string $type): Builder
+    {
+        return $query->where('numera_type', 'like', "%{$type}%");
     }
     // In App\Models\Numeraha
     // public function numeraha(): BelongsTo
