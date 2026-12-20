@@ -53,7 +53,7 @@ jobs:
         continue-on-error: true
         uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
         env:
-          APP_DIR: ${{ vars.APP_DIR || '/var/www/KNC' }}
+          APP_DIR: ${{ vars.APP_DIR || '/var/www/knc' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -64,15 +64,15 @@ jobs:
           envs: APP_DIR
           script: |
             set -euo pipefail
-            APP_DIR="${APP_DIR:-/var/www/KNC}"
+            APP_DIR="${APP_DIR:-/var/www/knc}"
             echo "SSH OK on $(hostname)"
             echo "User: $(whoami)"
             echo "App dir: ${APP_DIR}"
             ls -la "${APP_DIR}" | head -5
-            if [ -f "${APP_DIR}/deploy.sh" ]; then
-              echo "deploy.sh: present"
+            if [ -f "${APP_DIR}/deploy-docker.sh" ]; then
+              echo "deploy-docker.sh: present"
             else
-              echo "deploy.sh: MISSING (expected until the first Deploy to Production run on main)"
+              echo "deploy-docker.sh: MISSING (expected until the first Deploy to Production run on main)"
             fi
             if [ -f "${APP_DIR}/.env" ]; then
               echo ".env: present"
@@ -84,13 +84,14 @@ jobs:
               echo "ERROR: ${APP_DIR} is not a git repository."
               exit 1
             fi
+            if [ ! -f "${APP_DIR}/docker-compose.yml" ]; then
+              echo "ERROR: ${APP_DIR}/docker-compose.yml is missing."
+              exit 1
+            fi
             cd "${APP_DIR}"
             git remote -v
             git branch --show-current || true
-            php -r 'echo "PHP ".PHP_VERSION, PHP_EOL;'
-            composer --version
-            node -v
-            npm -v
+            docker compose ps
 
       - name: Pause before SSH retry
         if: steps.ssh_test.outcome == 'failure'
@@ -103,7 +104,7 @@ jobs:
         if: steps.ssh_test.outcome == 'failure'
         uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
         env:
-          APP_DIR: ${{ vars.APP_DIR || '/var/www/KNC' }}
+          APP_DIR: ${{ vars.APP_DIR || '/var/www/knc' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -114,15 +115,15 @@ jobs:
           envs: APP_DIR
           script: |
             set -euo pipefail
-            APP_DIR="${APP_DIR:-/var/www/KNC}"
+            APP_DIR="${APP_DIR:-/var/www/knc}"
             echo "SSH OK on $(hostname)"
             echo "User: $(whoami)"
             echo "App dir: ${APP_DIR}"
             ls -la "${APP_DIR}" | head -5
-            if [ -f "${APP_DIR}/deploy.sh" ]; then
-              echo "deploy.sh: present"
+            if [ -f "${APP_DIR}/deploy-docker.sh" ]; then
+              echo "deploy-docker.sh: present"
             else
-              echo "deploy.sh: MISSING (expected until the first Deploy to Production run on main)"
+              echo "deploy-docker.sh: MISSING (expected until the first Deploy to Production run on main)"
             fi
             if [ -f "${APP_DIR}/.env" ]; then
               echo ".env: present"
@@ -134,13 +135,14 @@ jobs:
               echo "ERROR: ${APP_DIR} is not a git repository."
               exit 1
             fi
+            if [ ! -f "${APP_DIR}/docker-compose.yml" ]; then
+              echo "ERROR: ${APP_DIR}/docker-compose.yml is missing."
+              exit 1
+            fi
             cd "${APP_DIR}"
             git remote -v
             git branch --show-current || true
-            php -r 'echo "PHP ".PHP_VERSION, PHP_EOL;'
-            composer --version
-            node -v
-            npm -v
+            docker compose ps
 
       - name: Fail if SSH test never succeeded
         if: always() && steps.ssh_test.outcome == 'failure' && steps.ssh_test_retry.outcome != 'success'

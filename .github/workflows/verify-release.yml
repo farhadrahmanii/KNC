@@ -126,7 +126,7 @@ jobs:
       - name: Shell syntax (deploy and rollback scripts)
         run: |
           set -euo pipefail
-          for f in deploy.sh rollback.sh; do
+          for f in deploy.sh deploy-docker.sh rollback.sh; do
             if [ -f "$f" ]; then
               bash -n "$f"
               echo "OK: $f"
