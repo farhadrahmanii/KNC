@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\ExtraPlace;
+
 class AfghanistanPlaces
 {
     /** @var array<string, array<string, list<string>>>|null */
@@ -24,7 +26,15 @@ class AfghanistanPlaces
             return [];
         }
 
-        return self::labels(array_keys(self::places()[$province] ?? []));
+        $names = array_keys(self::places()[$province] ?? []);
+        $extras = ExtraPlace::query()
+            ->where('kind', ExtraPlace::KIND_DISTRICT)
+            ->where('province', $province)
+            ->orderBy('name')
+            ->pluck('name')
+            ->all();
+
+        return self::labels(self::mergeNames($names, $extras));
     }
 
     /**
@@ -36,7 +46,16 @@ class AfghanistanPlaces
             return [];
         }
 
-        return self::labels(self::places()[$province][$district] ?? []);
+        $names = self::places()[$province][$district] ?? [];
+        $extras = ExtraPlace::query()
+            ->where('kind', ExtraPlace::KIND_VILLAGE)
+            ->where('province', $province)
+            ->where('district', $district)
+            ->orderBy('name')
+            ->pluck('name')
+            ->all();
+
+        return self::labels(self::mergeNames($names, $extras));
     }
 
     /**
@@ -46,6 +65,22 @@ class AfghanistanPlaces
     private static function labels(array $names): array
     {
         return $names === [] ? [] : array_combine($names, $names);
+    }
+
+    /**
+     * @param  list<string>  $base
+     * @param  list<string>  $extras
+     * @return list<string>
+     */
+    private static function mergeNames(array $base, array $extras): array
+    {
+        foreach ($extras as $name) {
+            if (! in_array($name, $base, true)) {
+                $base[] = $name;
+            }
+        }
+
+        return $base;
     }
 
     /**

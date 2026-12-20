@@ -139,16 +139,9 @@ class NumerahaResource extends Resource
                             ->placeholder('د نمری (ځمکی) تفصیل')
                             ->prefixIcon('heroicon-o-chat-bubble-bottom-center-text')
                             ->options([
-                                '10 بسوه ای' => '10 بسوه ای',
-                                '9 بسوه ای' => '9 بسوه ای',
-                                '8 بسوه ای' => '8 بسوه ای',
-                                '7 بسوه ای' => '7 بسوه ای',
-                                '6 بسوه ای' => '6 بسوه ای',
-                                '5 بسوه ای' => '5 بسوه ای',
-                                '4 بسوه ای' => '4 بسوه ای',
-                                '3 بسوه ای' => '3 بسوه ای',
-                                '2.5 بسوه ای' => '2.5 بسوه ای',
-                                'بلندـمنزل' => 'بلند منزل',
+                                'HD' => 'HD',
+                                'MD' => 'MD',
+                                'LD' => 'LD',
                             ])
                             ->required()
                             ->searchable(),
@@ -296,6 +289,13 @@ class NumerahaResource extends Resource
                     //     ->label('به اساس مشتری')
                     //     ->relationship('customers', 'name'),
                     //  layout: FiltersLayout::AboveContent
+                    SelectFilter::make('numera_type')
+                        ->label('د نمری (ځمکی) تفصیل')
+                        ->options([
+                            'HD' => 'HD',
+                            'MD' => 'MD',
+                            'LD' => 'LD',
+                        ]),
                     TernaryFilter::make('پلورل شوی نمری (ځمکی)')
                         ->label('د نمرو (ځمکو) فلتر')
                         ->placeholder('د فلتر انتخاب')

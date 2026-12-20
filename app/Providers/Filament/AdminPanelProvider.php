@@ -172,6 +172,12 @@ class AdminPanelProvider extends PanelProvider
                     ->route('filament.admin.pages.manage-footer')
                     ->description('د فوټر متن او لینکونه')
                     ->group('سیستم'),
+                SettingHold::make()
+                    ->label('ولسوالی او کلی')
+                    ->icon('heroicon-m-map')
+                    ->route('filament.admin.pages.manage-places')
+                    ->description('نوې ولسوالی یا کلی زیاتول')
+                    ->group('سیستم'),
             ]))
             ->font('Bahij Helvetica Neue', url: '/css/bahij-font.css', provider: LocalFontProvider::class);
     }

@@ -27,6 +27,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Plot stages and categories management | Release 1 | in-progress |
 | 14 | Daily lists | Release 2 | planned |
 | 15 | Opening and saving a record | Release 3 | planned |
+| 17 | Extra districts and villages | Release 3 | in-progress |
 
 ## Already built
 
@@ -127,6 +128,20 @@ Containerize the KNC application with PHP 8.4 and MySQL 8.4 for one click Hostin
 - [ ] Design it (spec): `/architect hostinger vps docker deployment`
 spec [0003](../specs/0003-hostinger-docker-deployment/index.md)
 code in `Dockerfile`, `docker-compose.yml`
+
+### 17. Extra districts and villages · in-progress
+Staff add a missing district or village from settings. The customer form, the responsable section, and the sale create customer popup then list that name under the same province and district parent.
+**Done when:** a signed in staff member can add a district or village on the settings places page, and the next customer form open shows that name in the matching list.
+- [x] Design it (spec): `/architect extra districts and villages`
+- [x] Build it: `/develop extra districts and villages`
+   - [x] Add the extra_places table and model (AC-8, AC-12)
+   - [x] Merge extra names into the place lists (AC-9, AC-10)
+   - [x] Add the settings places page and hub link (AC-1 to AC-7, AC-13, AC-14)
+   - [x] Keep the shared customer place selects and leave prints unchanged (AC-9, AC-11, AC-12)
+   - [x] Tests, then check by hand on `/admin` (AC-1 to AC-14)
+spec [0004](../specs/0004-settings-extra-places/index.md)
+code in `app/Filament/Pages/ManagePlaces.php`
+
 ## Deferred
 
 Out of scope for this pass, kept so the plan stays honest.
@@ -138,6 +153,8 @@ Out of scope for this pass, kept so the plan stays honest.
 - **Counts after edits that skip the panel**: a direct database edit leaves the sidebar pair old until the next rebuild · from spec 0001
 - **Real or no sparklines on the home cards**: the small card charts are made up numbers · from spec 0002
 - **An index on plot creation dates**: only if the home screen is still slow on the live server after spec 0002 · from spec 0002
+- **Rename or delete an extra place**: customer rows store the name as text, so a later rename needs a rule for old records · from spec 0004
+- **Print district on sale documents**: the prints still label village as ولسوالی and do not print district · from spec 0004
 
 ## Legend
 

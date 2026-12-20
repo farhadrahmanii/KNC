@@ -14,6 +14,13 @@ class ListNumerahas extends ListRecords
 
     protected static ?string $title = 'لیست د ټولو نمرو (ځمکو)';
 
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            NumerahaResource\Widgets\PlotStatsOverview::class,
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -29,15 +36,8 @@ class ListNumerahas extends ListRecords
                 ->label('پاتی نمری (ځمکی)')
                 ->url('numerahas?tableFilters[پلورل%20شوی%20نمری%20(ځمکی)][value]=0')
                 ->color('warning'),
-            // Actions\CreateAction::make()
-            //     ->label('د نوی نمری پلورل')
-            //     ->extraAttributes([
-            //         'x-ref' => 'create_button', // Reference for the button
-            //     ]),
             ExcelImportAction::make()
-                // ->color("primary")
                 ->icon('heroicon-o-arrow-up-tray')
-                // ->successMessage("Data imported successfully!")
                 ->label('اپلوډ کړی')
                 ->use(MyNumerahaImport::class),
             Actions\Action::make('downloadTemplate')
