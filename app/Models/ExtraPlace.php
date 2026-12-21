@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\AfghanistanPlaces;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ExtraPlace extends Model
@@ -83,6 +84,21 @@ class ExtraPlace extends Model
                 'province' => 'ولایت انتخاب کړی.',
             ]);
         }
+    }
+
+    public function removeFromLists(): void
+    {
+        DB::transaction(function (): void {
+            if ($this->kind === self::KIND_DISTRICT) {
+                self::query()
+                    ->where('kind', self::KIND_VILLAGE)
+                    ->where('province', $this->province)
+                    ->where('district', $this->name)
+                    ->delete();
+            }
+
+            $this->delete();
+        });
     }
 
     private static function store(string $kind, string $province, string $district, string $name, string $duplicateMessage): self

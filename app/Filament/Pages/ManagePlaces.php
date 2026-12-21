@@ -11,6 +11,7 @@ use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -130,6 +131,31 @@ class ManagePlaces extends Page implements HasTable
                 TextColumn::make('created_at')
                     ->label('نېټه')
                     ->dateTime('Y-m-d H:i'),
+            ])
+            ->actions([
+                Action::make('delete')
+                    ->label('حذف کول')
+                    ->icon('heroicon-m-trash')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading('دا ځای حذف کړی؟')
+                    ->modalDescription(function (ExtraPlace $record): string {
+                        if ($record->kind === ExtraPlace::KIND_DISTRICT) {
+                            return 'دا ولسوالی به حذف شي. که تر دې لاندې اضافي کلي وي، هغه هم حذف کېږي.';
+                        }
+
+                        return 'دا کلی به له لیست څخه حذف شي.';
+                    })
+                    ->modalSubmitActionLabel('حذف کول')
+                    ->action(function (ExtraPlace $record): void {
+                        $kind = $record->kind;
+                        $record->removeFromLists();
+
+                        Notification::make()
+                            ->title($kind === ExtraPlace::KIND_VILLAGE ? 'کلی حذف شو.' : 'ولسوالی حذف شوه.')
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->paginated([10, 25, 50])
             ->emptyStateHeading('تر اوسه هیڅ اضافي ځای نه دی ثبت شوی.');

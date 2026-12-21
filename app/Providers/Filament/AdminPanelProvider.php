@@ -176,7 +176,7 @@ class AdminPanelProvider extends PanelProvider
                     ->label('ولسوالی او کلی')
                     ->icon('heroicon-m-map')
                     ->route('filament.admin.pages.manage-places')
-                    ->description('نوې ولسوالی یا کلی زیاتول')
+                    ->description('نوې ولسوالی یا کلی زیاتول او حذف کول')
                     ->group('سیستم'),
             ]))
             ->font('Bahij Helvetica Neue', url: '/css/bahij-font.css', provider: LocalFontProvider::class);
