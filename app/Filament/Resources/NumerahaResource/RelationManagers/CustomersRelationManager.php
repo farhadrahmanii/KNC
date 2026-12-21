@@ -51,7 +51,7 @@ class CustomersRelationManager extends RelationManager
             ->schema([
                 Forms\Components\Tabs::make('New_customer')->
                     tabs([
-                        Tab::make('مشتری جدید')->schema([
+                        Tab::make('پېرودونکی جدید')->schema([
                             Card::make()->schema([
                                 Grid::make(1)->schema([
                                     Forms\Components\TextInput::make('name')
@@ -124,7 +124,7 @@ class CustomersRelationManager extends RelationManager
                                 ])->columnSpan(6),
                             ])->columns(12),
                         ]),
-                        Tab::make('موجوده مشتری')->schema([
+                        Tab::make('موجوده پېرودونکی')->schema([
                             // Forms\Components\Select::make('customer')
                             //     ->query(function () {
                             //         Customers::query()->get();
@@ -148,7 +148,7 @@ class CustomersRelationManager extends RelationManager
                     ->label('نمبر')
                     ->rowIndex(),
                 Tables\Columns\TextColumn::make('customer_code')
-                    ->label('د مشتری کوډ')
+                    ->label('د پېرودونکی کوډ')
                     ->toggleable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('name')

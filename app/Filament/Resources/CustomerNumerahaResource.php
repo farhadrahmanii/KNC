@@ -65,10 +65,10 @@ class CustomerNumerahaResource extends Resource
                 Card::make()->schema([
                     Grid::make()->schema([
                         Select::make('customer_id')
-                            ->label('مشتری')
+                            ->label('پېرودونکی')
                             ->relationship('customer', 'name') // 'customer' is the relationship method in CustomerNumeraha model
                             ->searchable()
-                            ->placeholder('خپل مشتری انتخاب کړی')
+                            ->placeholder('خپل پېرودونکی انتخاب کړی')
                             ->getSearchResultsUsing(fn (string $search) => Customers::query()
                                 ->where('id', (int) $search)
                                 ->orWhere('customer_code', 'like', '%'.$search.'%')
@@ -122,12 +122,12 @@ class CustomerNumerahaResource extends Resource
                                             ->directory('Customers_images')
                                             ->preserveFilenames()
                                             ->downloadable()
-                                            ->placeholder('د مشتری انځور')
+                                            ->placeholder('د پېرودونکی انځور')
                                             ->openable()
-                                            ->uploadingMessage('د مشتری عکس د اپلوډ په حال کی دی...')
+                                            ->uploadingMessage('د پېرودونکی عکس د اپلوډ په حال کی دی...')
                                             ->previewable()
                                             ->required()
-                                            ->label('د مشتری انځور')
+                                            ->label('د پېرودونکی انځور')
                                             ->image()
                                             ->imageEditor()
                                             ->imageEditorAspectRatios([
@@ -144,7 +144,7 @@ class CustomerNumerahaResource extends Resource
                             ->label('نمره (ځمکه)')
                             ->relationship('numeraha', 'numera_id') // 'numeraha' is the relationship method in CustomerNumeraha model
                             ->searchable()
-                            ->placeholder('د مشتری د پاره ځمکه انتخاب کړی')
+                            ->placeholder('د پېرودونکی د پاره ځمکه انتخاب کړی')
                             ->preload()
                             ->required()
                             ->reactive()
@@ -245,7 +245,7 @@ class CustomerNumerahaResource extends Resource
                             $customers = $get('customer_list');
 
                             if (empty($customers)) {
-                                return new HtmlString('<p>هیڅ مشتری پیدا نشوو</p>');
+                                return new HtmlString('<p>هیڅ پېرودونکی پیدا نشوو</p>');
                             }
 
                             // Generate HTML table
@@ -292,13 +292,13 @@ class CustomerNumerahaResource extends Resource
                         ->preserveFilenames()
                         ->downloadable()
                         ->multiple()
-                        ->placeholder('اویز بانکی')
+                        ->placeholder('آویز بانکی')
                         ->openable()
                         ->uploadingMessage('فایل شما در حال اپلود به دیتابیس هست...')
                         ->previewable()
                         ->maxFiles(5)
                         ->acceptedFileTypes(['application/pdf', 'image/*'])
-                        ->label('اویز بانکی'),
+                        ->label('آویز بانکی'),
                 ])->columnSpan(4),
                 Card::make()->schema([
                     Forms\Components\Grid::make()->schema([
@@ -457,12 +457,12 @@ class CustomerNumerahaResource extends Resource
                     ->label('نمبر')
                     ->rowIndex(),
                 TextColumn::make('customer.customer_code')
-                    ->label('د مشتری کوډ')
+                    ->label('د پېرودونکی کوډ')
                     ->toggleable()
                     ->searchable(),
                 TextColumn::make('customer.name')
                     ->numeric()
-                    ->label('نوم د مشتری')
+                    ->label('نوم د پېرودونکی')
                     ->toggleable()
                     ->sortable(),
                 TextColumn::make('numeraha.numera_id')

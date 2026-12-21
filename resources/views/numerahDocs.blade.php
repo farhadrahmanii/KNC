@@ -128,7 +128,7 @@
                 <td colspan="5">د پیرودونکی معلومات</td>
             </tr>
             <tr>
-                <td>د مشتری کوډ</td>
+                <td>د پېرودونکی کوډ</td>
                 <td colspan="4">{{$customer_code }}</td>
             </tr>
             <tr>

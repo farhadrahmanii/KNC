@@ -117,7 +117,7 @@ class NumerahaIncomeResource extends Resource
                     ->toggleable()
                     ->html(),
                 Tables\Columns\TextColumn::make('customer.name')
-                    ->label('د مشتری نوم')
+                    ->label('د پېرودونکی نوم')
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('customer.mobile_number')

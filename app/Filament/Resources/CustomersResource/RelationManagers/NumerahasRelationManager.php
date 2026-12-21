@@ -14,7 +14,7 @@ class NumerahasRelationManager extends RelationManager
 {
     protected static string $relationship = 'numerahas';
 
-    protected static ?string $title = 'د پاسنی مشتری ټولی مربوطه ځمکی';
+    protected static ?string $title = 'د پاسنی پېرودونکی ټولی مربوطه ځمکی';
 
     public function form(Form $form): Form
     {
@@ -55,7 +55,7 @@ class NumerahasRelationManager extends RelationManager
                     ->searchable(),
                 Tables\Columns\ImageColumn::make('Customer_image')
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('د مشتری عکس'),
+                    ->label('د پېرودونکی عکس'),
                 Tables\Columns\TextColumn::make('documents')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label('اسناد')

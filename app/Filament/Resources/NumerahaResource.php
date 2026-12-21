@@ -197,7 +197,7 @@ class NumerahaResource extends Resource
                 //     ->label('باقی پیسی')
                 //     ->color('success'),
                 // Tables\Columns\TextColumn::make('customer.name')
-                //     ->label('د مشتری نوم')
+                //     ->label('د پېرودونکی نوم')
                 //     ->sortable()
                 //     ->searchable(),
                 // Tables\Columns\TextColumn::make('numeraha.numera_id')
@@ -286,7 +286,7 @@ class NumerahaResource extends Resource
                 [
                     ArchivedFilter::make(),
                     // SelectFilter::make('customer')
-                    //     ->label('به اساس مشتری')
+                    //     ->label('به اساس پېرودونکی')
                     //     ->relationship('customers', 'name'),
                     //  layout: FiltersLayout::AboveContent
                     SelectFilter::make('numera_type')

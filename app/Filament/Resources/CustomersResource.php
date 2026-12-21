@@ -33,7 +33,7 @@ class CustomersResource extends Resource
 
     protected static ?string $navigationGroup = 'دپیرودونکو مدیریت';
 
-    protected static ?string $navigationLabel = 'پیرودونکی لیست';
+    protected static ?string $navigationLabel = 'پیرودونکو لیست';
 
     public static ?string $label = 'مـشتریان';
 
@@ -95,7 +95,7 @@ class CustomersResource extends Resource
                             ->maxLength(12),
                         static::tazkiraInput(),
                         TextInput::make('customer_code')
-                            ->label('د مشتری کوډ')
+                            ->label('د پېرودونکی کوډ')
                             ->prefixIcon('heroicon-o-hashtag')
                             ->disabled()
                             ->dehydrated(false)
@@ -104,12 +104,12 @@ class CustomersResource extends Resource
                             ->directory('Customers_images')
                             ->preserveFilenames()
                             ->downloadable()
-                            ->placeholder('تصویر مشتری')
+                            ->placeholder('تصویر پېرودونکی')
                             ->openable()
-                            ->uploadingMessage('د مشتری عکس د اپلوډ په حال کی دی...')
+                            ->uploadingMessage('د پېرودونکی عکس د اپلوډ په حال کی دی...')
                             ->previewable()
                             ->required()
-                            ->label('د مشتری تصویر'),
+                            ->label('د پېرودونکی تصویر'),
                     ])->columnSpan(6),
                 ])->columns(12),
                 static::responsableSection(),
@@ -260,7 +260,7 @@ class CustomersResource extends Resource
                     ->label('نمبر')
                     ->rowIndex(),
                 Tables\Columns\TextColumn::make('customer_code')
-                    ->label('د مشتری کوډ')
+                    ->label('د پېرودونکی کوډ')
                     ->sortable()
                     ->toggleable()
                     ->copyable()
