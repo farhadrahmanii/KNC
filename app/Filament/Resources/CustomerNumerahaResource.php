@@ -68,6 +68,7 @@ class CustomerNumerahaResource extends Resource
                             ->label('پېرودونکی')
                             ->relationship('customer', 'name') // 'customer' is the relationship method in CustomerNumeraha model
                             ->searchable()
+                            ->preload()
                             ->placeholder('خپل پېرودونکی انتخاب کړی')
                             ->getSearchResultsUsing(fn (string $search) => Customers::query()
                                 ->where('id', (int) $search)
