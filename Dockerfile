@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y \
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 COPY deploy/php/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
+COPY deploy/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 
 WORKDIR /var/www/html
 
@@ -39,6 +40,7 @@ RUN echo 'server {\n\
     add_header X-Content-Type-Options "nosniff";\n\
     index index.php;\n\
     charset utf-8;\n\
+    client_max_body_size 36m;\n\
     gzip on;\n\
     gzip_vary on;\n\
     gzip_proxied any;\n\
