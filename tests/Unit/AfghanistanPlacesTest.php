@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use App\Support\AfghanistanPlaces;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class AfghanistanPlacesTest extends TestCase
 {

@@ -98,6 +98,16 @@ class PlotSidebarCountsTest extends TestCase
 
         Cache::forever(PlotSidebarCounts::KEY, ['sold' => 3, 'unsold' => 8]);
         $this->resetCounts();
+        app('events')->dispatch('eloquent.unArchived: '.Numeraha::class, new Numeraha);
+        $this->assertNotSame(['sold' => 3, 'unsold' => 8], Cache::get(PlotSidebarCounts::KEY));
+
+        Cache::forever(PlotSidebarCounts::KEY, ['sold' => 3, 'unsold' => 8]);
+        $this->resetCounts();
+        app('events')->dispatch('eloquent.deleted: '.Numeraha::class, new Numeraha);
+        $this->assertNotSame(['sold' => 3, 'unsold' => 8], Cache::get(PlotSidebarCounts::KEY));
+
+        Cache::forever(PlotSidebarCounts::KEY, ['sold' => 3, 'unsold' => 8]);
+        $this->resetCounts();
         app('events')->dispatch('eloquent.saved: '.CustomerNumeraha::class, new CustomerNumeraha);
         $this->assertNotSame(['sold' => 3, 'unsold' => 8], Cache::get(PlotSidebarCounts::KEY));
 

@@ -12,7 +12,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends BaseWidget
 {
-    protected static ?string $pollingInterval = '30s';
+    protected static ?string $pollingInterval = null;
 
     protected static bool $isLazy = true;
 
@@ -21,8 +21,9 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         $counts = PlotSidebarCounts::read();
-        $soldCount = $counts['sold'] ?? 0;
-        $unsoldCount = $counts['unsold'] ?? 0;
+        // A dash, not 0, while the pair is being rebuilt: 0 would read as a real count.
+        $soldCount = $counts['sold'] ?? '—';
+        $unsoldCount = $counts['unsold'] ?? '—';
 
         return [
             Stat::make('ټولټال پیرودونکي', Customers::count())

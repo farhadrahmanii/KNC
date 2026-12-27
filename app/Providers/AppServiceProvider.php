@@ -90,6 +90,14 @@ class AppServiceProvider extends ServiceProvider
             $refresh();
         });
 
+        Numeraha::unArchived(function () use ($refresh): void {
+            $refresh();
+        });
+
+        Numeraha::deleted(function () use ($refresh): void {
+            $refresh();
+        });
+
         CustomerNumeraha::saved(function () use ($refresh): void {
             $refresh();
         });
