@@ -13,11 +13,13 @@ RUN apt-get update && apt-get install -y \
     unzip \
     nginx \
     supervisor \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip opcache \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+COPY deploy/php/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
 
 WORKDIR /var/www/html
 
@@ -37,6 +39,17 @@ RUN echo 'server {\n\
     add_header X-Content-Type-Options "nosniff";\n\
     index index.php;\n\
     charset utf-8;\n\
+    gzip on;\n\
+    gzip_vary on;\n\
+    gzip_proxied any;\n\
+    gzip_comp_level 5;\n\
+    gzip_min_length 1024;\n\
+    gzip_types text/css application/javascript text/javascript application/json image/svg+xml font/ttf;\n\
+    location ~ ^/(build|css|fonts|images|js|vendor)/ {\n\
+        expires 7d;\n\
+        access_log off;\n\
+        try_files $uri /index.php?$query_string;\n\
+    }\n\
     location / {\n\
         try_files $uri $uri/ /index.php?$query_string;\n\
     }\n\
@@ -78,9 +91,11 @@ RUN echo '#!/bin/sh' > /usr/local/bin/docker-entrypoint.sh \
     && echo 'chmod -R 775 storage bootstrap/cache' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'if [ ! -f .env ]; then cp .env.example .env; fi' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'if [ -z "$APP_KEY" ] && ! grep -q "APP_KEY=base64" .env; then php artisan key:generate --force; fi' >> /usr/local/bin/docker-entrypoint.sh \
-    && echo 'php artisan migrate --force' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'php artisan config:clear' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'php artisan migrate --force' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'php artisan cache:clear' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'php artisan optimize || php artisan optimize:clear' >> /usr/local/bin/docker-entrypoint.sh \
+    && echo 'chown -R www-data:www-data storage bootstrap/cache' >> /usr/local/bin/docker-entrypoint.sh \
     && echo 'exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf' >> /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 

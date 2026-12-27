@@ -255,6 +255,7 @@ class CustomersResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('numerahas'))
             ->columns([
                 Tables\Columns\TextColumn::make('row_number')
                     ->label('نمبر')
@@ -273,9 +274,9 @@ class CustomersResource extends Resource
                 BadgeableColumn::make('name')
                     ->suffixBadges([
                         Badge::make('hot')
-                            ->label(fn ($record) => ' نمری (ځمکی): '.$record->numerahas()->count())
+                            ->label(fn ($record) => ' نمری (ځمکی): '.$record->numerahas_count)
                             ->color('success')
-                            ->visible(fn ($record) => $record->numerahas()->count() > 0),
+                            ->visible(fn ($record) => $record->numerahas_count > 0),
                     ]),
                 Tables\Columns\TextColumn::make('father_name')
                     ->sortable()

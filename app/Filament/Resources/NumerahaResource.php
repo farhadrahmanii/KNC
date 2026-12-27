@@ -176,6 +176,7 @@ class NumerahaResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('customers'))
             ->columns([
                 Tables\Columns\TextColumn::make('row_number')
                     ->label('نمبر')
@@ -237,9 +238,9 @@ class NumerahaResource extends Resource
                     ->searchable()
                     ->suffixBadges([
                         Badge::make('hot')
-                            ->label(fn ($record) => 'پیرودونکی: '.$record->customers()->count())
+                            ->label(fn ($record) => 'پیرودونکی: '.$record->customers_count)
                             ->color('success')
-                            ->visible(fn ($record) => $record->customers()->count() > 0),
+                            ->visible(fn ($record) => $record->customers_count > 0),
                     ]),
                 Tables\Columns\TextColumn::make('numera_type')
                     ->sortable()

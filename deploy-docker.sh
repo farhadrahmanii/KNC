@@ -61,7 +61,8 @@ docker exec knc-app php artisan migrate --force --no-interaction
 
 echo "==> Health check ${HEALTH_URL}"
 ok=0
-for i in 1 2 3 4 5 6 7 8 9 10; do
+# The container caches config, routes and views before it answers, so allow about 90 seconds.
+for i in $(seq 1 30); do
   if curl -fsS -o /dev/null -w "%{http_code}" "$HEALTH_URL" | grep -Eq '200|302'; then
     ok=1
     break
