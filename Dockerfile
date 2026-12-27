@@ -101,5 +101,11 @@ RUN echo '#!/bin/sh' > /usr/local/bin/docker-entrypoint.sh \
     && echo 'exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf' >> /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 
+# Fail the build, not the live site: a failed build leaves the old container running.
+RUN nginx -t \
+    && php -m | grep -q 'Zend OPcache' \
+    && php -r 'exit(ini_get("upload_max_filesize") === "32M" ? 0 : 1);' \
+    && sh -n /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 80
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
