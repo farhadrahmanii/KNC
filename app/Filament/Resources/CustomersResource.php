@@ -8,7 +8,7 @@ use App\Models\Customers;
 use App\Support\AfghanistanPlaces;
 use Awcodes\FilamentBadgeableColumn\Components\Badge;
 use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
-use Filament\Forms;
+use Closure;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
@@ -19,11 +19,12 @@ use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
-use Filament\Support\RawJs;
 use Filament\Tables;
+use Filament\Tables\Actions\ActionGroup;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class CustomersResource extends Resource
 {
@@ -52,14 +53,14 @@ class CustomersResource extends Resource
             ->schema([
                 Card::make()->schema([
                     Grid::make(1)->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->label('نوم')
                             // ->helperText('مکمل نوم')
                             ->required()
                             ->prefixIcon('heroicon-o-user')
                             ->placeholder('نام')
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('father_name')
+                        TextInput::make('father_name')
                             ->label('د پلار نوم')
                             ->placeholder('د پلار نوم')
                             ->prefixIcon('heroicon-o-user')
@@ -80,19 +81,7 @@ class CustomersResource extends Resource
                             ->placeholder('دنده')
                             ->prefixIcon('heroicon-o-identification')
                             ->maxLength(191),
-                        TextInput::make('mobile_number')
-                            ->label('د اړیکو شمیری')
-                            ->prefixIcon('heroicon-o-phone')
-                            ->numeric()
-                            ->placeholder(' 234 5678 071')
-                            ->extraAttributes([
-                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
-                            ])
-                            // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
-                            ->mask(RawJs::make(<<<'JS'
-                                    $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
-                            JS))
-                            ->maxLength(12),
+                        static::mobileInput(),
                         static::tazkiraInput(),
                         TextInput::make('customer_code')
                             ->label('د پېرودونکی کوډ')
@@ -117,18 +106,77 @@ class CustomersResource extends Resource
     }
 
     /**
-     * The customer code takes the last 5 digits, so the tazkira needs at least 5.
+     * Shown and stored as 1401-0600-00164. An older number in another format stays valid until someone changes it.
      */
-    public static function tazkiraInput(): TextInput
+    public static function tazkiraInput(string $name = 'tazkira', bool $required = true): TextInput
     {
-        return TextInput::make('tazkira')
+        return static::dashedNumberInput($name, '9999-9999-99999', '/^\d{13}$/')
             ->label('تذکره نمبر')
-            ->placeholder('تذکره نمبر')
+            ->placeholder('1401-0600-00164')
+            ->helperText(static::ltrNumber('۱۳ عددونه ولیکئ، ډشونه پخپله اضافه کېږي. بېلګه: ', '1401-0600-00164'))
             ->prefixIcon('heroicon-o-identification')
-            ->required()
-            ->regex('/^(?:[^0-9٠-٩۰-۹]*[0-9٠-٩۰-۹]){5}/u')
-            ->validationMessages(['regex' => 'تذکره نمبر باید لږ تر لږه ۵ عددونه ولري.'])
-            ->maxLength(191);
+            ->required($required)
+            ->dehydrateStateUsing(fn (?string $state): ?string => preg_match('/^(\d{4})(\d{4})(\d{5})$/', Customers::digits($state), $parts)
+                ? "{$parts[1]}-{$parts[2]}-{$parts[3]}"
+                : $state)
+            ->validationMessages([
+                'required' => 'تذکره نمبر ضروري دی.',
+                'dashed_number' => static::ltrNumber('تذکره نمبر باید پوره ۱۳ عددونه وي. بېلګه: ', '1401-0600-00164'),
+            ]);
+    }
+
+    /**
+     * Shown as 079-123-4567, stored as the 10 digits.
+     */
+    public static function mobileInput(string $name = 'mobile_number'): TextInput
+    {
+        return static::dashedNumberInput($name, '999-999-9999', '/^07\d{8}$/')
+            ->label('د اړیکو شمیری')
+            ->placeholder('079-123-4567')
+            ->helperText(static::ltrNumber('۱۰ عددونه ولیکئ چې په 07 پیل شي. بېلګه: ', '079-123-4567'))
+            ->prefixIcon('heroicon-o-phone')
+            ->type('tel')
+            ->dehydrateStateUsing(fn (?string $state): ?string => preg_match('/^07\d{8}$/', Customers::digits($state))
+                ? Customers::digits($state)
+                : $state)
+            ->validationMessages([
+                'dashed_number' => static::ltrNumber('د اړیکو شمېره باید ۱۰ عددونه وي او په 07 پیل شي. بېلګه: ', '079-123-4567'),
+            ]);
+    }
+
+    /**
+     * $pattern is checked against the digits only. A saved value that does not fit it keeps its own format,
+     * so the mask is off for it and saving the record without touching it still works.
+     */
+    private static function dashedNumberInput(string $name, string $mask, string $pattern): TextInput
+    {
+        $fits = fn (?string $value): bool => preg_match($pattern, Customers::digits($value)) === 1;
+
+        return TextInput::make($name)
+            ->mask(fn (?Model $record): ?string => blank($record?->getAttribute($name)) || $fits($record->getAttribute($name)) ? $mask : null)
+            ->inputMode('numeric')
+            ->autocomplete(false)
+            ->extraInputAttributes(['dir' => 'ltr'])
+            // Runs on the wrapper before the mask sees the value, because the mask drops digits that are not Latin.
+            ->extraAttributes([
+                'x-on:input.capture' => 'if (/[٠-٩۰-۹]/.test($event.target.value)) $event.target.value = $event.target.value.replace(/[٠-٩۰-۹]/g, (digit) => digit.charCodeAt(0) & 15)',
+            ])
+            ->maxLength(191)
+            ->rule(fn (?Model $record, TextInput $component): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record, $component, $name, $fits): void {
+                if ($fits((string) $value) || (string) $value === (string) $record?->getAttribute($name)) {
+                    return;
+                }
+
+                $fail($component->getValidationMessages()['dashed_number']);
+            });
+    }
+
+    /**
+     * Isolates a dashed number, or the right-to-left text around it shows its parts in reverse order.
+     */
+    private static function ltrNumber(string $text, string $number): string
+    {
+        return $text."\u{2066}".$number."\u{2069}";
     }
 
     /**
@@ -222,23 +270,8 @@ class CustomersResource extends Resource
                         ->placeholder('دنده')
                         ->prefixIcon('heroicon-o-identification')
                         ->maxLength(191),
-                    TextInput::make('responsable_mobile_number')
-                        ->label('د اړیکو شمیری')
-                        ->prefixIcon('heroicon-o-phone')
-                        ->numeric()
-                        ->placeholder(' 234 5678 071')
-                        ->extraAttributes([
-                            'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
-                        ])
-                        ->mask(RawJs::make(<<<'JS'
-                                $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
-                        JS))
-                        ->maxLength(12),
-                    TextInput::make('responsable_tazkira')
-                        ->label('تذکره نمبر')
-                        ->placeholder('تذکره نمبر')
-                        ->prefixIcon('heroicon-o-identification')
-                        ->maxLength(191),
+                    static::mobileInput('responsable_mobile_number'),
+                    static::tazkiraInput('responsable_tazkira', required: false),
                     FileUpload::make('responsable_image')
                         ->directory('Customers_images')
                         ->preserveFilenames()
@@ -344,11 +377,11 @@ class CustomersResource extends Resource
                 Filter::make('due_price_range')
                     ->label('قرزداران')
                     ->form([
-                        Forms\Components\TextInput::make('min_due_price')
+                        TextInput::make('min_due_price')
                             ->label('کمترین قرز')
                             ->numeric(),
 
-                        Forms\Components\TextInput::make('max_due_price')
+                        TextInput::make('max_due_price')
                             ->label('جګ ترین قرز')
                             ->numeric(),
                     ])
@@ -379,7 +412,7 @@ class CustomersResource extends Resource
                     ->query(fn (Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
             ])
             ->actions([
-                \Filament\Tables\Actions\ActionGroup::make([
+                ActionGroup::make([
                     Tables\Actions\ViewAction::make()
                         ->label('کتل'),
                     Tables\Actions\EditAction::make()

@@ -17,8 +17,8 @@ use Filament\Forms\Form;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\ActionSize;
-use Filament\Support\RawJs;
 use Filament\Tables;
+use Filament\Tables\Actions\ActionGroup;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -105,19 +105,7 @@ class CustomerNumerahaResource extends Resource
                                         CustomersResource::placeSelect('village'),
                                     ])->columnSpan(6),
                                     Grid::make(1)->schema([
-                                        TextInput::make('mobile_number')
-                                            ->label('د اړیکو شمیری')
-                                            ->prefixIcon('heroicon-o-phone')
-                                            ->numeric()
-                                            ->placeholder(' 234 5678 071')
-                                            ->extraAttributes([
-                                                'oninput' => 'this.value = this.value.replace(/[٠-٩]/g, function(d) { return d.charCodeAt(0) - 1632; });',
-                                            ])
-                                            // ->helperText('07 په اتومات ډول خپله سیستم لیکی تاسی خپل باقی نمبر ټایپ کړی')
-                                            ->mask(RawJs::make(<<<'JS'
-                                                    $input.startsWith('07') ? '079-999-9999' : '079-999-9999'? :''
-                                            JS))
-                                            ->maxLength(12),
+                                        CustomersResource::mobileInput(),
                                         CustomersResource::tazkiraInput(),
                                         FileUpload::make('Customer_image')
                                             ->directory('Customers_images')
@@ -275,7 +263,7 @@ class CustomerNumerahaResource extends Resource
                         ->maxLength(191),
                 ])->columnSpan(8),
                 Card::make()->schema([
-                    Forms\Components\FileUpload::make('multipleDocs')
+                    FileUpload::make('multipleDocs')
                         ->directory('customer_numeraha')
                         ->preserveFilenames()
                         ->downloadable()
@@ -288,7 +276,7 @@ class CustomerNumerahaResource extends Resource
                         ->acceptedFileTypes(['application/pdf', 'image/*'])
                         ->label('د ځمکی اسناد')
                         ->default(fn ($record) => $record ? $record->multipleDocs : null), // <-- Load existing files here
-                    Forms\Components\FileUpload::make('bank_receipts')
+                    FileUpload::make('bank_receipts')
                         ->directory('customer_numeraha')
                         ->preserveFilenames()
                         ->downloadable()
@@ -302,8 +290,8 @@ class CustomerNumerahaResource extends Resource
                         ->label('آویز بانکی'),
                 ])->columnSpan(4),
                 Card::make()->schema([
-                    Forms\Components\Grid::make()->schema([
-                        Forms\Components\TextInput::make('total_price')
+                    Grid::make()->schema([
+                        TextInput::make('total_price')
                             ->label('د نمری اصلی قیمت')
                             ->numeric()
                             ->live()
@@ -312,7 +300,7 @@ class CustomerNumerahaResource extends Resource
                             ->prefixIcon('heroicon-o-banknotes')->extraAttributes([
                                 'x-ref' => 'total_price', // Reference for Alpine.js
                             ]),
-                        Forms\Components\TextInput::make('first_phase')
+                        TextInput::make('first_phase')
                             ->label('لمړی قسط')
                             ->numeric()
                             // ->prefix(now()->toDateString())
@@ -327,7 +315,7 @@ class CustomerNumerahaResource extends Resource
                         TextInput::make('payed_price_initial')
                             ->hidden()
                             ->default(0),
-                        Forms\Components\TextInput::make('second_phase')
+                        TextInput::make('second_phase')
                             ->label('دوهم قسط')
                             ->numeric()
                             ->live(onBlur: true)
@@ -341,8 +329,8 @@ class CustomerNumerahaResource extends Resource
                             ->hidden()
                             ->default(0),
                     ])->columns(3),
-                    Forms\Components\Grid::make()->schema([
-                        Forms\Components\TextInput::make('third_phase')
+                    Grid::make()->schema([
+                        TextInput::make('third_phase')
                             ->label('دریم قسط')
                             ->numeric()
                             ->live(onBlur: true)
@@ -352,7 +340,7 @@ class CustomerNumerahaResource extends Resource
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('دریم قسط')
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('fourth_phase')
+                        TextInput::make('fourth_phase')
                             ->label('څلورم قسط')
                             ->numeric()
                             ->live(onBlur: true)
@@ -362,7 +350,7 @@ class CustomerNumerahaResource extends Resource
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('څلورم قسط')
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('fifth_phase')
+                        TextInput::make('fifth_phase')
                             ->label('پنځم قسط')
                             ->numeric()
                             ->live(onBlur: true)
@@ -372,7 +360,7 @@ class CustomerNumerahaResource extends Resource
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('پنځم قسط')
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('sixth_phase')
+                        TextInput::make('sixth_phase')
                             ->label('شپژم قسط')
                             ->numeric()
                             ->live(onBlur: true)
@@ -382,7 +370,7 @@ class CustomerNumerahaResource extends Resource
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('شپژم قسط')
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('payed_price')
+                        TextInput::make('payed_price')
                             ->label('ټولټال تحویل شوی پیسی')
                             ->numeric()
                             ->live()
@@ -391,7 +379,7 @@ class CustomerNumerahaResource extends Resource
                             ->extraAttributes([
                                 'x-ref' => 'payed_price', // Reference for Alpine.js
                             ]),
-                        Forms\Components\Placeholder::make('due_price')
+                        Placeholder::make('due_price')
                             ->label('باقی پیسی')
                             ->content(function ($get) {
                                 // badge is started here
@@ -414,7 +402,7 @@ class CustomerNumerahaResource extends Resource
                                 return $due_amount;
                             }),
                     ])->columns(3),
-                    Forms\Components\Grid::make()->schema([
+                    Grid::make()->schema([
 
                         // all hidden data is here ---------------------------------------------------------------------------------------------------------------
                         TextInput::make('first_phase_hidden')->hidden()->default(0),
@@ -502,7 +490,7 @@ class CustomerNumerahaResource extends Resource
                     ->label('کتل'),
                 Tables\Actions\EditAction::make()
                     ->label('بدلون'),
-                \Filament\Tables\Actions\ActionGroup::make([
+                ActionGroup::make([
                     Tables\Actions\Action::make('downloadInvoice')
                         ->label('تعرفه ترلاسه کړی')
                         ->url(fn (CustomerNumeraha $record) => route('download.invoice', $record)) // Use route to generate URL

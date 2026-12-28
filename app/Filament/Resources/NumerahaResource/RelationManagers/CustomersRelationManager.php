@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\NumerahaResource\RelationManagers;
 
+use App\Filament\Resources\CustomersResource;
 use App\Models\Customers;
 use Filament\Forms;
 use Filament\Forms\Components\Card;
@@ -67,10 +68,10 @@ class CustomersRelationManager extends RelationManager
                                         ->label('د نیکه نوم')
                                         ->prefixIcon('heroicon-o-user')
                                         ->maxLength(191),
-                                    \App\Filament\Resources\CustomersResource::placeSelect('province'),
-                                    \App\Filament\Resources\CustomersResource::placeSelect('district'),
-                                    \App\Filament\Resources\CustomersResource::placeSelect('village'),
-                                    \App\Filament\Resources\CustomersResource::tazkiraInput(),
+                                    CustomersResource::placeSelect('province'),
+                                    CustomersResource::placeSelect('district'),
+                                    CustomersResource::placeSelect('village'),
+                                    CustomersResource::tazkiraInput(),
                                     Forms\Components\TextInput::make('parmanent_address')
                                         ->label('دایمی داوسیدو پته ')
                                         ->prefixIcon('heroicon-o-map-pin')
@@ -107,10 +108,7 @@ class CustomersRelationManager extends RelationManager
 
                                             return $duePrice;
                                         }),
-                                    Forms\Components\TextInput::make('mobile_number')
-                                        ->label('د اړیکو شمیری')
-                                        ->prefixIcon('heroicon-o-phone')
-                                        ->maxLength(191),
+                                    CustomersResource::mobileInput(),
 
                                     Forms\Components\TextInput::make('job')
                                         ->label('دنده')
