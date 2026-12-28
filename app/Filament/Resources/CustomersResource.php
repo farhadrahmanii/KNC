@@ -106,14 +106,14 @@ class CustomersResource extends Resource
     }
 
     /**
-     * Shown and stored as 1401-0600-00164. An older number in another format stays valid until someone changes it.
+     * Shown and stored as 1234-5678-90000. An older number in another format stays valid until someone changes it.
      */
     public static function tazkiraInput(string $name = 'tazkira', bool $required = true): TextInput
     {
         return static::dashedNumberInput($name, '9999-9999-99999', '/^\d{13}$/')
             ->label('تذکره نمبر')
-            ->placeholder('1401-0600-00164')
-            ->helperText(static::ltrNumber('۱۳ عددونه ولیکئ، ډشونه پخپله اضافه کېږي. بېلګه: ', '1401-0600-00164'))
+            ->placeholder('1234-5678-90000')
+            ->helperText(static::ltrNumber('۱۳ عددونه ولیکئ، ډشونه پخپله اضافه کېږي. بېلګه: ', '1234-5678-90000'))
             ->prefixIcon('heroicon-o-identification')
             ->required($required)
             ->dehydrateStateUsing(fn (?string $state): ?string => preg_match('/^(\d{4})(\d{4})(\d{5})$/', Customers::digits($state), $parts)
@@ -121,7 +121,7 @@ class CustomersResource extends Resource
                 : $state)
             ->validationMessages([
                 'required' => 'تذکره نمبر ضروري دی.',
-                'dashed_number' => static::ltrNumber('تذکره نمبر باید پوره ۱۳ عددونه وي. بېلګه: ', '1401-0600-00164'),
+                'dashed_number' => static::ltrNumber('تذکره نمبر باید پوره ۱۳ عددونه وي. بېلګه: ', '1234-5678-90000'),
             ]);
     }
 
