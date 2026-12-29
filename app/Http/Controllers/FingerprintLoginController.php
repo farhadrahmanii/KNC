@@ -25,7 +25,7 @@ class FingerprintLoginController extends Controller
 
     public static function isAvailable(): bool
     {
-        return filled(config('services.fingerprint.helper_secret')) && ! request()->isSecure();
+        return filled(config('services.fingerprint.helper_secret'));
     }
 
     public static function waitForFinger(User $user, bool $remember): void

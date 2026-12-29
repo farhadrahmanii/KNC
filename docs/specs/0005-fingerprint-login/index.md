@@ -5,7 +5,7 @@
 
 ## Summary
 
-Changed 2026-12-28 by the product owner: finger and password are both required. Staff sign in at `/admin/login` with email and password, then place an enrolled finger on the ZK9500 or the RealScan-G10. A small Windows helper on the office PC talks to the reader, because the browser cannot. Changed 2026-12-29: the helper matches with SourceAFIS, so a finger enrolled on one reader is meant to work on the other. Fingers enrolled before that date must be enrolled again. Each staff member enrolls up to two fingers on their profile after a password login. Fingerprint login runs on office PCs using the local HTTP admin. Password alone still works for staff with no enrolled finger, and on the live HTTPS site, where the reader cannot be used.
+Changed 2026-12-28 by the product owner: finger and password are both required. Staff sign in at `/admin/login` with email and password, then place an enrolled finger on the ZK9500 or the RealScan-G10. A small Windows helper on the office PC talks to the reader, because the browser cannot. Changed 2026-12-29: the helper matches with SourceAFIS, so a finger enrolled on one reader is meant to work on the other. Fingers enrolled before that date must be enrolled again. Each staff member enrolls up to two fingers on their profile after a password login. Changed again 2026-12-29 by the product owner: this applies on the live HTTPS site too, so enrolled staff can sign in only on a PC with a reader and the helper. Password alone still works for staff with no enrolled finger.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ Changed 2026-12-28 by the product owner: finger and password are both required. 
 - **AC-1**: `/admin/login` still shows email and password. It also shows a short Pashto status line, and a retry button once the finger step has started.
 - **AC-2**: On an office PC with the helper running, the reader plugged in, and at least one enrolled finger, a correct password followed by a matching finger signs that staff member in and opens `/admin`. Neither one alone does.
 - **AC-3**: The finger is compared only with the staff member whose password was just accepted. That step expires after 5 minutes.
-- **AC-4**: Password alone signs in only staff with no enrolled finger, or when fingerprint is off (HTTPS, or no secret).
+- **AC-4**: Password alone signs in only staff with no enrolled finger, or when fingerprint is off (no secret).
 - **AC-5**: When the helper or reader is missing, staff with an enrolled finger cannot sign in on the local site, and a short Pashto note says why.
 - **AC-6**: When the finger does not match that staff member, a Pashto error stays on the login page and they may try again.
 - **AC-7**: A signed in staff member can enroll or replace slot 1 and slot 2 on `/admin/my-profile`. Each enroll or replace asks for three presses of the same finger and stores the SourceAFIS template of the press that agrees best with the other two.
@@ -29,7 +29,7 @@ Changed 2026-12-28 by the product owner: finger and password are both required. 
 - **AC-12**: Fingerprint login, failed match, enroll, and replace are written to the activity log. The template is not written.
 - **AC-13**: Fingerprint login uses the same throttle as password login.
 - **AC-14**: The helper listens only on `http://127.0.0.1:17890` and allows only this app's origins, such as `http://knc.test`.
-- **AC-15**: Fingerprint login is offered on the local HTTP admin. On the HTTPS live site, password login works alone and no fingerprint note shows.
+- **AC-15**: Fingerprint login works the same on the local HTTP admin and the HTTPS live site, `https://omarzaymis.com`. Browsers let an HTTPS page call `http://127.0.0.1`.
 - **AC-16**: Labels and notes on the login page and profile enrollment are in Pashto.
 
 ## Decision
@@ -55,7 +55,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - `id`: primary key
 - `user_id`: required FK to `users.id`, cascade delete
 - `slot`: required unsigned tiny integer, `1` or `2`
-- `template`: required text, SourceAFIS template as base64
+- `template`: required text, SourceAFIS template as base64, encrypted at rest with `APP_KEY`
 - `created_at`, `updated_at`
 - Unique on (`user_id`, `slot`)
 
@@ -84,7 +84,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | Action | Value produced / displayed | Source |
 |---|---|---|
 | Login page password form | email and password fields | existing Filament login |
-| Login page fingerprint status | Pashto ready, wait, fail, or unavailable text | helper `/health`, then `/identify` result, or HTTPS / helper down rule in AC-5 and AC-15 |
+| Login page fingerprint status | Pashto ready, wait, fail, or unavailable text | helper `/health`, then `/identify` result, or helper down rule in AC-5 |
 | Challenge | nonce | random value stored in cache with TTL 120 seconds |
 | Challenge | expiry | now plus 120 seconds, `Asia/Kabul` |
 | Template fetch | `user_id` | `user_fingerprints.user_id` |
@@ -103,7 +103,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | Activity log event | event name | `fingerprint_login`, `fingerprint_login_failed`, `fingerprint_enroll`, `fingerprint_replace` |
 | Helper CORS origin | allowed origin | `APP_URL` |
 | Helper listen address | host and port | `FINGERPRINT_HELPER_URL`, default `http://127.0.0.1:17890` |
-| Unavailable note | show or hide fingerprint action | request is HTTPS, or helper `/health` fails, or reader count is 0 |
+| Unavailable note | show or hide fingerprint action | no secret, or helper `/health` fails, or reader count is 0 |
 | Throttle key | login throttle | same limiter Filament password login already uses, plus the client IP |
 
 **Key invariants**:
@@ -112,13 +112,13 @@ Reasoning and options: see [rationale.md](rationale.md).
 - Templates are stored, fingerprint images are not.
 - Laravel never trusts an unsigned user id from the browser.
 - The helper binds to `127.0.0.1` only.
-- Fingerprint login does not run on HTTPS pages.
+- With a secret set, fingerprint rules are the same over HTTP and HTTPS.
 - On the local site, a password alone never signs in a staff member who has an enrolled finger.
 
 **Security model**:
 - Guests may open `/admin/login`. Templates, the challenge, and the signed login need a correct password first, held in the session.
 - Only the signed in owner may enroll or replace their slots.
-- Templates are biometric data. A visitor without a correct password gets no templates. Logs never store templates.
+- Templates are biometric data. A visitor without a correct password gets no templates. Logs never store templates. The database and its backups hold them encrypted.
 - The shared secret lives in `.env` on the Laravel host and in the helper config on the office PC. It is not committed.
 - Compliance: biometric templates identify staff. Treat them as sensitive staff data.
 
@@ -133,7 +133,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - Failed match: a finger that is not theirs shows a Pashto error and they stay signed out, verifies **AC-6**
 - Enroll: signed in staff enroll slot 1 with three presses on `/admin/my-profile`, verifies **AC-7**, **AC-8**, **AC-9**
 - Auth: guest cannot enroll; unsigned login post is refused, verifies **AC-8**, **AC-10**
-- HTTPS: live HTTPS login works with the password alone, verifies **AC-15**
+- HTTPS: enrolled staff need password and finger on the live HTTPS site, verifies **AC-15**
 
 ## Build plan
 
@@ -157,7 +157,7 @@ Skateboard: ship the thinnest usable whole first. Enrollment and login both need
 **Negative / tradeoffs**:
 - Each office PC needs the ZK driver, the RealScan Basic SDK if it uses a RealScan-G10, the helper, and the secret
 - If the reader or helper breaks, enrolled staff cannot sign in locally until it is fixed or the secret is emptied
-- Fingerprint login does not run on the HTTPS live site
+- Enrolled staff cannot sign in from a phone or a PC without a reader
 - A local helper is a new process to install and keep running
 
 **Neutral**:
@@ -169,7 +169,7 @@ Skateboard: ship the thinnest usable whole first. Enrollment and login both need
 
 - [ ] Install the helper and secret on each office PC that has a reader
 - [x] Template fetch now needs a correct password first
-- [ ] Later, decide whether HTTPS live login should get a localhost HTTPS helper
+- [x] HTTPS live login uses the same local helper, no HTTPS helper needed
 - [ ] Record installed skills `testing-php` and `designing-php-apis` in `AGENTS.md` if they should load on later work
 - [ ] Laravel Boost installed `review-boost`, and `filamentphp/filament` installed nine repo skills, not the search names `laravel-best-practices` and `filament-development`
 - [ ] MCP servers were skipped for this feature

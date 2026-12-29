@@ -4,7 +4,7 @@
 
 Staff sign in at `/admin/login` with email and password. A ZK9500 USB reader is now installed on this Windows PC, and the ZKFinger Standard Driver 5.3.0.33 can see one device. The browser cannot open that reader. The live site runs on Linux, so Laravel on the server cannot load `libzkfp.dll`. Matching has to happen on the office PC that has the reader.
 
-The office wants a faster desk sign in. Password must stay, because the reader is not on every computer, and the HTTPS live site cannot call a plain HTTP helper on localhost.
+The office wants a faster desk sign in. Password must stay, because the reader is not on every computer, and the HTTPS live site was assumed unable to call a plain HTTP helper on localhost. That was wrong: browsers allow `http://127.0.0.1`, so the live site uses the helper too since 2026-12-29.
 
 This feature stores biometric templates. Those templates can identify a person. They must not include names or emails on the guest login fetch, and they must never be written to the activity log.
 

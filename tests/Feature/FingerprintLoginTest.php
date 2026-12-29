@@ -7,6 +7,7 @@ use App\Livewire\FingerprintForm;
 use App\Models\User;
 use App\Models\UserFingerprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -143,17 +144,17 @@ class FingerprintLoginTest extends TestCase
         $this->assertAuthenticatedAs($newStaff);
         auth()->logout();
 
-        // The live HTTPS site and a site without a secret cannot use the reader.
+        // A site without a secret cannot check fingers.
         config(['services.fingerprint.helper_secret' => null]);
         $this->passwordStep($this->user)->assertRedirect();
         $this->assertAuthenticatedAs($this->user);
     }
 
-    public function test_the_finger_routes_are_off_over_https(): void
+    public function test_the_live_https_site_needs_the_finger_too(): void
     {
         $this->passwordStep($this->user);
 
-        $this->getJson('https://localhost/fingerprint/templates')->assertNotFound();
+        $this->getJson('https://localhost/fingerprint/templates')->assertOk()->assertJsonCount(1, 'templates');
     }
 
     public function test_login_page_shows_the_password_form_and_the_finger_note(): void
@@ -171,10 +172,10 @@ class FingerprintLoginTest extends TestCase
         $this->actingAs($other)->get('/admin/my-profile')->assertOk()->assertSee('د ګوتې نښه');
 
         $form = Livewire::actingAs($other)->test(FingerprintForm::class);
-        $form->call('save', 2, 'Rklyc3Q=')->assertHasNoErrors();
+        $form->call('save', 2, 'Rklyc3Q=')->assertHasNoErrors()->assertReturned(true);
         $form->call('save', 2, 'U2Vjb25k')->assertHasNoErrors();
         $form->call('save', 3, 'VGhpcmQ=')->assertHasErrors('slot');
-        $form->call('save', 1, 'not base64!')->assertHasErrors('template');
+        $form->call('save', 1, 'not base64!')->assertHasErrors('template')->assertReturned(null);
 
         $this->assertSame([2 => 'U2Vjb25k'], $other->fingerprints()->pluck('template', 'slot')->all());
         $this->assertSame([1 => self::TEMPLATE], $this->user->fingerprints()->pluck('template', 'slot')->all());
@@ -182,6 +183,21 @@ class FingerprintLoginTest extends TestCase
         $events = DB::table('activity_log')->where('causer_id', $other->id)->whereLike('event', 'fingerprint%');
         $this->assertSame(['fingerprint_enroll', 'fingerprint_replace'], $events->orderBy('id')->pluck('event')->all());
         $this->assertStringNotContainsString('U2Vjb25k', $events->get()->toJson());
+    }
+
+    public function test_templates_are_encrypted_in_the_database_and_older_plain_rows_are_converted_once(): void
+    {
+        $row = fn (): string => DB::table('user_fingerprints')->where('user_id', $this->user->id)->value('template');
+        $this->assertSame(self::TEMPLATE, Crypt::decryptString($row()));
+
+        DB::table('user_fingerprints')->where('user_id', $this->user->id)->update(['template' => self::TEMPLATE]);
+        $migration = require database_path('migrations/2026_12_29_120000_encrypt_user_fingerprint_templates.php');
+        $migration->up();
+        $migration->up();
+        $this->assertSame(self::TEMPLATE, Crypt::decryptString($row()));
+
+        $migration->down();
+        $this->assertSame(self::TEMPLATE, $row());
     }
 
     public function test_a_guest_cannot_enroll(): void

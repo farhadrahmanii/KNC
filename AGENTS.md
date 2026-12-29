@@ -218,6 +218,7 @@ In-app help lives in `docs/{ps,en,de}/` and shows on the `/kb` knowledge base pa
 - `DatabaseSeeder` imports models in lowercase (`customers`, `numeraha`). That works on Windows but fails on a case-sensitive Linux file system.
 - The Word sale document is saved under `storage/app/tmp` with a unique name, then deleted after the browser receives it. The download name stays `numerah_sold_document.docx`. Customer and responsable photos are added only when the stored path is a real file inside `storage/app/public`.
 - The customers migration is dated `1024_…` so it runs before `numerahas`. Do not "fix" the date.
+- Fingerprint login (`/admin/login`, `tools/fingerprint-helper/`) is on wherever `FINGERPRINT_HELPER_SECRET` is set, live site included. Staff with an enrolled finger then need password and finger, so they can sign in only on a Windows PC that has a reader and the helper with the same secret. The helper answers only the origins listed in `install.ps1`. Templates are encrypted with `APP_KEY`, so changing that key means every finger must be enrolled again. If a reader breaks, empty the secret (and run `config:clear`) to let staff in with the password.
 - Knowledge base articles are cached forever under the `filament_kb_` prefix. Clear the cache after you edit one.
 
 ---

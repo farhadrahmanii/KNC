@@ -4,7 +4,7 @@
 # For a RealScan-G10, install the RealScan Basic SDK first too.
 # lib/ holds SourceAFIS 3.13.0 (Apache 2.0) and the NuGet packages it needs (MIT).
 param(
-    [string[]] $Origin = @('http://knc.test'),
+    [string[]] $Origin = @('http://knc.test', 'https://omarzaymis.com'),
     [string] $ListenUrl = 'http://127.0.0.1:17890',
     [Parameter(Mandatory)] [string] $Secret
 )

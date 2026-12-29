@@ -9,7 +9,7 @@
         message: '',
         async init() {
             this.ready = await fingerprintHelper.isReady();
-            this.note = this.ready ? '' : 'د ګوتې نښې ریډر اوس شتون نه لري.';
+            this.note = this.ready ? '' : (fingerprintHelper.available ? fingerprintHelper.errors.unavailable : 'په دې سایټ کې د ګوتې نښه فعاله نه ده.');
         },
         enroll(slot) {
             this.slot = slot;
@@ -29,8 +29,8 @@
                         return;
                     }
 
-                    if (template) {
-                        await $wire.save(this.slot, template);
+                    if (template && ! await $wire.save(this.slot, template)) {
+                        throw new Error(fingerprintHelper.errors.not_saved);
                     }
                 }
 

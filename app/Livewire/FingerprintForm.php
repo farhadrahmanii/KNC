@@ -16,7 +16,10 @@ class FingerprintForm extends Component
 
     protected static int $sort = 25;
 
-    public function save(int $slot, string $template): void
+    /**
+     * The page shows success only when this returns true. A failed validation returns null to it.
+     */
+    public function save(int $slot, string $template): bool
     {
         $user = auth()->user();
         abort_unless($user !== null, 403);
@@ -39,6 +42,8 @@ class FingerprintForm extends Component
             ->title('د ګوتې نښه ثبت شوه.')
             ->success()
             ->send();
+
+        return true;
     }
 
     public function render(): View

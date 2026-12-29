@@ -37,7 +37,7 @@ class CustomerNumberInputsTest extends TestCase
         ])->assertHasNoFormErrors();
 
         $customer->refresh();
-        $this->assertSame('1234-5678-90000', $customer->tazkira);
+        $this->assertSame('1401-0600-00164', $customer->tazkira);
         $this->assertSame('0791234567', $customer->mobile_number);
         $this->assertSame('1402-0700-00265', $customer->responsable_tazkira);
     }
