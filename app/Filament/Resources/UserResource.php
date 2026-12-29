@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
-use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Components\Card;
@@ -11,18 +10,21 @@ use Filament\Forms\Components\Grid;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Actions\ActionGroup;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
     protected static ?string $navigationIcon = 'heroicon-m-user';
+
     protected static ?string $navigationGroup = 'ډیټابیس مدیریان';
+
     protected static ?string $navigationLabel = 'کاربران';
+
     protected static ?string $recordTitleAttribute = 'name';
+
     public static ?string $label = 'مدیران';
 
     protected static ?int $navigationSort = 2;
@@ -31,6 +33,7 @@ class UserResource extends Resource
     {
         return static::getModel()::count();
     }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -50,6 +53,8 @@ class UserResource extends Resource
                             ->label('ایمیل آدرس')
                             ->placeholder('ایمیل آدرس')
                             ->required()
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => 'دا ایمیل آدرس مخکې ثبت شوی دی.'])
                             ->maxLength(191),
                         Forms\Components\DateTimePicker::make('email_verified_at'),
                         Forms\Components\TextInput::make('password')
@@ -59,13 +64,7 @@ class UserResource extends Resource
                             ->label('پټ نوم')
                             ->required()
                             ->maxLength(191),
-                        Forms\Components\TextInput::make('lang')
-                            ->required()
-                            ->prefixIcon('heroicon-m-globe-alt')
-                            ->placeholder('ژبه')
-                            ->maxLength(191)
-                            ->default('en'),
-                    ])->columns(5)
+                    ])->columns(4),
                 ]),
             ]);
     }
@@ -80,8 +79,7 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->label('نوم')
-                    ->toggleable()
-                ,
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('email')
                     ->searchable()
                     ->label('ایمیل آدرس')
@@ -101,27 +99,21 @@ class UserResource extends Resource
                     ->sortable()
                     ->label('د بدلون نیټه')
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('lang')
-                    ->searchable(),
             ])
             ->filters([
                 //
             ])
             ->actions([
-                \Filament\Tables\Actions\ActionGroup::make([
+                ActionGroup::make([
                     Tables\Actions\ViewAction::make()
-                        ->label('کتل')
-                    ,
+                        ->label('کتل'),
                     Tables\Actions\EditAction::make()
-                        ->label('بدلون')
-                    ,
+                        ->label('بدلون'),
                 ]),
                 Tables\Actions\ViewAction::make()
-                    ->label('کتل')
-                ,
+                    ->label('کتل'),
                 Tables\Actions\EditAction::make()
-                    ->label('بدلون')
-                ,
+                    ->label('بدلون'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

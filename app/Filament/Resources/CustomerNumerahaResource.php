@@ -23,6 +23,8 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class CustomerNumerahaResource extends Resource
 {
@@ -109,7 +111,6 @@ class CustomerNumerahaResource extends Resource
                                         CustomersResource::tazkiraInput(),
                                         FileUpload::make('Customer_image')
                                             ->directory('Customers_images')
-                                            ->preserveFilenames()
                                             ->downloadable()
                                             ->placeholder('د پېرودونکی انځور')
                                             ->openable()
@@ -265,7 +266,7 @@ class CustomerNumerahaResource extends Resource
                 Card::make()->schema([
                     FileUpload::make('multipleDocs')
                         ->directory('customer_numeraha')
-                        ->preserveFilenames()
+                        ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => self::documentFileName($file))
                         ->downloadable()
                         ->multiple()
                         ->placeholder('ټول آسناد')
@@ -278,7 +279,7 @@ class CustomerNumerahaResource extends Resource
                         ->default(fn ($record) => $record ? $record->multipleDocs : null), // <-- Load existing files here
                     FileUpload::make('bank_receipts')
                         ->directory('customer_numeraha')
-                        ->preserveFilenames()
+                        ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => self::documentFileName($file))
                         ->downloadable()
                         ->multiple()
                         ->placeholder('آویز بانکی')
@@ -307,9 +308,8 @@ class CustomerNumerahaResource extends Resource
                             ->live(onBlur: true)
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('لمړی قسط')
-                            ->maxLength(191)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'first_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             }),
 
                         TextInput::make('payed_price_initial')
@@ -321,9 +321,8 @@ class CustomerNumerahaResource extends Resource
                             ->live(onBlur: true)
                             ->prefixIcon('heroicon-o-banknotes')
                             ->placeholder('دوهم قسط')
-                            ->maxLength(191)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'second_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             }),
                         TextInput::make('payed_price_initial')
                             ->hidden()
@@ -334,42 +333,38 @@ class CustomerNumerahaResource extends Resource
                             ->label('دریم قسط')
                             ->numeric()
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'third_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             })
                             ->prefixIcon('heroicon-o-banknotes')
-                            ->placeholder('دریم قسط')
-                            ->maxLength(191),
+                            ->placeholder('دریم قسط'),
                         TextInput::make('fourth_phase')
                             ->label('څلورم قسط')
                             ->numeric()
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'fourth_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             })
                             ->prefixIcon('heroicon-o-banknotes')
-                            ->placeholder('څلورم قسط')
-                            ->maxLength(191),
+                            ->placeholder('څلورم قسط'),
                         TextInput::make('fifth_phase')
                             ->label('پنځم قسط')
                             ->numeric()
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'fifth_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             })
                             ->prefixIcon('heroicon-o-banknotes')
-                            ->placeholder('پنځم قسط')
-                            ->maxLength(191),
+                            ->placeholder('پنځم قسط'),
                         TextInput::make('sixth_phase')
                             ->label('شپژم قسط')
                             ->numeric()
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function ($state, $set, $get) {
-                                self::updatePayedPrice($state, $get, $set, 'sixth_phase');
+                            ->afterStateUpdated(function ($set, $get) {
+                                self::updatePayedPrice($get, $set);
                             })
                             ->prefixIcon('heroicon-o-banknotes')
-                            ->placeholder('شپژم قسط')
-                            ->maxLength(191),
+                            ->placeholder('شپژم قسط'),
                         TextInput::make('payed_price')
                             ->label('ټولټال تحویل شوی پیسی')
                             ->numeric()
@@ -402,40 +397,31 @@ class CustomerNumerahaResource extends Resource
                                 return $due_amount;
                             }),
                     ])->columns(3),
-                    Grid::make()->schema([
-
-                        // all hidden data is here ---------------------------------------------------------------------------------------------------------------
-                        TextInput::make('first_phase_hidden')->hidden()->default(0),
-                        TextInput::make('second_phase_hidden')->hidden()->default(0),
-                        TextInput::make('third_phase_hidden')->hidden()->default(0),
-                        TextInput::make('fourth_phase_hidden')->hidden()->default(0),
-                        TextInput::make('fifth_phase_hidden')->hidden()->default(0),
-                        TextInput::make('sixth_phase_hidden')->hidden()->default(0),
-                        // end of all hidden data is here ---------------------------------------------------------------------------------------------------------
-                    ])->columns(3),
                 ]),
             ])->columns(12);
     }
 
-    private static function updatePayedPrice($state, $get, $set, $phase)
+    /**
+     * Keep the original name readable, and add a random part so two files with one name never replace each other.
+     */
+    private static function documentFileName(TemporaryUploadedFile $file): string
     {
-        $newValue = is_numeric($state) ? (float) $state : 0;
+        $name = (string) preg_replace('/[^\pL\pM\pN_-]+/u', '-', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
 
-        // Update the hidden value for the current phase
-        $set("{$phase}_hidden", $newValue);
+        return ltrim(Str::limit($name, 60, ''), '-').'-'.Str::random(16).'.'.strtolower($file->getClientOriginalExtension());
+    }
 
-        // Recalculate the payed_price
-        $firstPhase = $get('first_phase_hidden') ?? 0;
-        $secondPhase = $get('second_phase_hidden') ?? 0;
-        $thirdPhase = $get('third_phase_hidden') ?? 0;
-        $fourthPhase = $get('fourth_phase_hidden') ?? 0;
-        $fifthPhase = $get('fifth_phase_hidden') ?? 0;
-        $sixthPhase = $get('sixth_phase_hidden') ?? 0;
+    /**
+     * Add up the installments shown on the form, so a saved sale keeps the ones already paid.
+     */
+    private static function updatePayedPrice(callable $get, callable $set): void
+    {
+        $paid = collect(['first_phase', 'second_phase', 'third_phase', 'fourth_phase', 'fifth_phase', 'sixth_phase'])
+            ->map(fn (string $phase): mixed => $get($phase))
+            ->filter(fn (mixed $amount): bool => is_numeric($amount))
+            ->sum();
 
-        $payedPrice = $firstPhase + $secondPhase + $thirdPhase + $fourthPhase + $fifthPhase + $sixthPhase;
-
-        // Set the updated payed_price
-        $set('payed_price', $payedPrice);
+        $set('payed_price', round($paid, 2));
     }
 
     public static function table(Table $table): Table

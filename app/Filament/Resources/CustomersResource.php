@@ -3,7 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CustomersResource\Pages;
-use App\filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
+use App\Filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
 use App\Models\Customers;
 use App\Support\AfghanistanPlaces;
 use Awcodes\FilamentBadgeableColumn\Components\Badge;
@@ -91,7 +91,6 @@ class CustomersResource extends Resource
                             ->hiddenOn('create'),
                         FileUpload::make('Customer_image')
                             ->directory('Customers_images')
-                            ->preserveFilenames()
                             ->downloadable()
                             ->placeholder('تصویر پېرودونکی')
                             ->openable()
@@ -274,7 +273,6 @@ class CustomersResource extends Resource
                     static::tazkiraInput('responsable_tazkira', required: false),
                     FileUpload::make('responsable_image')
                         ->directory('Customers_images')
-                        ->preserveFilenames()
                         ->downloadable()
                         ->openable()
                         ->previewable()
@@ -299,12 +297,11 @@ class CustomersResource extends Resource
                     ->toggleable()
                     ->copyable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('name')
+                BadgeableColumn::make('name')
                     ->sortable()
                     ->label('نوم')
                     ->toggleable()
-                    ->searchable(),
-                BadgeableColumn::make('name')
+                    ->searchable()
                     ->suffixBadges([
                         Badge::make('hot')
                             ->label(fn ($record) => ' نمری (ځمکی): '.$record->numerahas_count)
@@ -341,16 +338,6 @@ class CustomersResource extends Resource
                     ->toggleable()
                     ->label('د اړیکو شمیری')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('parmanent_address')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('دایمی داوسیدو پته ')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('current_address')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('اوسنی داوسیدو پته ')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('job')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: false)
@@ -386,13 +373,17 @@ class CustomersResource extends Resource
                             ->numeric(),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
-                        // Ensure min and max values are set
                         $min = $data['min_due_price'] ?? null;
                         $max = $data['max_due_price'] ?? null;
 
-                        // Filter logic
-                        return $query->when($min !== null, fn ($query) => $query->whereRaw('total_price - payed_price >= ?', [$min]))
-                            ->when($max !== null, fn ($query) => $query->whereRaw('total_price - payed_price <= ?', [$max]));
+                        if (blank($min) && blank($max)) {
+                            return $query;
+                        }
+
+                        return $query->inDebt(
+                            filled($min) ? (float) $min : null,
+                            filled($max) ? (float) $max : null,
+                        );
                     })
                     ->indicateUsing(function (array $data): array {
                         // Display current filter range
@@ -409,7 +400,7 @@ class CustomersResource extends Resource
                         return $indicators;
                     }),
                 Filter::make('ټول قرزداران')
-                    ->query(fn (Builder $query) => $query->whereColumn('total_price', '>', 'payed_price')),
+                    ->query(fn (Builder $query) => $query->inDebt()),
             ])
             ->actions([
                 ActionGroup::make([

@@ -376,7 +376,7 @@ class NumerahaResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    // Tables\Actions\DeleteBulkAction::make(),
                     Tables\Actions\BulkAction::make('archive')
                         ->label('ټول انتخاب شوی آرشیف کړی')
                         ->color('warning')

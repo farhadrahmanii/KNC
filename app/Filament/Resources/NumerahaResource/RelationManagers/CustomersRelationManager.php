@@ -184,16 +184,6 @@ class CustomersRelationManager extends RelationManager
                     ->toggleable()
                     ->label('د اړیکو شمیری')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('parmanent_address')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('دایمی داوسیدو پته ')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('current_address')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('اوسنی داوسیدو پته ')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('job')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)

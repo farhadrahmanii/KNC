@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -68,5 +69,21 @@ class Customers extends Model
     public function numerahas(): BelongsToMany
     {
         return $this->belongsToMany(Numeraha::class, 'customer_numerahas', 'customer_id', 'numeraha_id');
+    }
+
+    /**
+     * Customers who still owe money, counting every sale they have. The limits apply to the whole debt.
+     */
+    public function scopeInDebt(Builder $query, ?float $min = null, ?float $max = null): void
+    {
+        // Subtract before comparing: some databases store these amounts as text.
+        $debt = CustomerNumeraha::query()
+            ->selectRaw('sum(total_price - payed_price)')
+            ->whereColumn('customer_numerahas.customer_id', 'customers.id')
+            ->whereRaw('total_price - payed_price > 0');
+
+        $query->where($debt, '>', 0)
+            ->when($min !== null, fn (Builder $query) => $query->where($debt, '>=', $min))
+            ->when($max !== null, fn (Builder $query) => $query->where($debt, '<=', $max));
     }
 }

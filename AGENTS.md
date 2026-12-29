@@ -137,7 +137,7 @@ routes/
 ### Sales (`CustomerNumeraha`)
 
 - One row links one customer to one plot and holds `total_price`, six installments (`first_phase` … `sixth_phase`), `payed_price`, `remarks`, and `multipleDocs` (a JSON array of file paths, max 5, PDF or image).
-- `payed_price` is recomputed in the form by `updatePayedPrice()` from hidden `*_hidden` fields as each installment changes. A new installment field must follow the same pattern.
+- `payed_price` is recomputed in the form by `updatePayedPrice()` as the sum of the installment fields each time one changes. Add a new installment field to the list in that method. Do not put `maxLength()` on a money field: on a numeric input it rejects saved values such as `1000.00`.
 - The due amount is shown with a `Placeholder`, not stored.
 - The customer select can create a customer inline through `createOptionForm`. Keep that form in step with `CustomersResource`.
 
@@ -189,7 +189,7 @@ In-app help lives in `docs/{ps,en,de}/` and shows on the `/kb` knowledge base pa
 - Keep database passwords and secrets in `.env` only. Config defaults stay empty.
 - Every download route needs `auth`. Unauthenticated users go to `/admin/login` (`redirectGuestsTo` in `bootstrap/app.php`).
 - The edit profile tokens and browser sessions are limited to user id 1 in `AdminPanelProvider`. Do not widen that without approval.
-- Uploaded files go to the `public` disk under `Customers_images/` and `customer_numeraha/`. Never trust a path from the request; read it from the model.
+- Uploaded files go to the `public` disk under `Customers_images/` and `customer_numeraha/`. Never trust a path from the request; read it from the model. Do not use `preserveFilenames()`: two files with the same name would replace each other.
 
 ---
 

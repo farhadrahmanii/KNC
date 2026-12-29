@@ -40,7 +40,7 @@ class SharwaliTarifa extends Controller
         $responsable_image = $filament->customer->responsable_image ?? 'Unknown';
         $responsable_job = $filament->customer->responsable_job ?? 'Unknown';
         $responsable_ = $filament->customer->responsable_ ?? 'Unknown';
-        //numerah Detail is started here
+        // numerah Detail is started here
 
         $numera_id = $filament->numeraha->numera_id ?? '0 AFG';
         $numera_type = $filament->numeraha->numera_type ?? '0 AFG';
@@ -121,6 +121,7 @@ class SharwaliTarifa extends Controller
         $father_name = $filament->customer->father_name ?? 'Unknown';
         $grand_father_name = $filament->customer->grand_father_name ?? 'Unknown';
         $province = $filament->customer->province ?? 'Unknown';
+        $district = $filament->customer->district ?? 'Unknown';
         $village = $filament->customer->village ?? 'Unknown';
         $tazkira = $filament->customer->tazkira ?? 'Unknown';
         $mobile_number = $filament->customer->mobile_number ?? 'Unknown';
@@ -136,7 +137,7 @@ class SharwaliTarifa extends Controller
         $responsable_image = $filament->customer->responsable_image ?? 'Unknown';
         $responsable_job = $filament->customer->responsable_job ?? 'Unknown';
         $responsable_ = $filament->customer->responsable_ ?? 'Unknown';
-        //numerah Detail is started here
+        // numerah Detail is started here
 
         $numera_id = $filament->numeraha->numera_id ?? '0 AFG';
         $numera_type = $filament->numeraha->numera_type ?? '0 AFG';
@@ -171,6 +172,7 @@ class SharwaliTarifa extends Controller
             'father_name',
             'grand_father_name',
             'province',
+            'district',
             'tazkira',
             'village',
             'tazkira',

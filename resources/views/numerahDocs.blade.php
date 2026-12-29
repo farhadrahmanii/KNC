@@ -149,11 +149,11 @@
             </tr>
             <tr>
                 <td>ولسوالی</td>
-                <td colspan="4">{{$village }}</td>
+                <td colspan="4">{{$district }}</td>
             </tr>
             <tr>
                 <td>کلی</td>
-                <td colspan="4">{{$tazkira }}</td>
+                <td colspan="4">{{$village }}</td>
             </tr>
             <tr>
                 <td>دنده</td>
