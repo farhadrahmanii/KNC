@@ -1,0 +1,75 @@
+{
+  "skills": {
+    "capturing-php-screenshots": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "84bfe0046819d94a43f1b8695e2f826fd60f66ab5dacb6f9484430bd63b95243",
+      "skillPath": ".agents/skills/capturing-php-screenshots/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "designing-neo-apis": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "315bfdeae29440a67ead5d6ac33317d1013f171de6cb753ad1e046e470907d84",
+      "skillPath": ".agents/skills/designing-neo-apis/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "designing-php-apis": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "03313b0a18ca22c4bf8ddfad700e8ccecdccd8293203cf5dbec958c2e327a158",
+      "skillPath": ".agents/skills/designing-php-apis/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "maintaining-the-specification": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "101a8a52480d25066e04125ba4c6e7eab4e073af251a0d499b49ae9bbe525525",
+      "skillPath": ".agents/skills/maintaining-the-specification/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "review-boost": {
+      "commit": "311a2f2c06400daf1136d1179ca3d8457094476c",
+      "computedHash": "fd6651b73dfd696b7183c35fb13866b44b2e47aa167151c7edf7086816db26c1",
+      "skillPath": ".agents/skills/review-boost/SKILL.md",
+      "source": "laravel/boost",
+      "sourceType": "github"
+    },
+    "reviewing-neo-security": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "2333eac1b464bfd6fa091ae4b815ded7f2b4a46381949f3498f70dd1948e35c1",
+      "skillPath": ".agents/skills/reviewing-neo-security/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "syncing-neo-demo-skeletons": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "1a5fdd4459c5b27059b4b0347c780167acd0baa8718ea5ac6bea73fa78d29fe2",
+      "skillPath": ".agents/skills/syncing-neo-demo-skeletons/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "testing-php": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "fc0f75ee9ccf91a45b8df5445c0b77ca5bca6695d6a70fc659eaebfa88986134",
+      "skillPath": ".agents/skills/testing-php/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "writing-neo-docs": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "d1f5e780d0f8d6093165716da59b538e8a529b36898de28639021a17bc8496a4",
+      "skillPath": ".agents/skills/writing-neo-docs/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    },
+    "writing-php-docs": {
+      "commit": "c913f48e4b6fe463c82c0699d3e5757943b0bcb9",
+      "computedHash": "2ecd90f8d34d552169a0a5f8c0524cab47597ff62fda3a0e6fce59fade4fda96",
+      "skillPath": ".agents/skills/writing-php-docs/SKILL.md",
+      "source": "filamentphp/filament",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

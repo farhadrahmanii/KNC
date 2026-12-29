@@ -28,6 +28,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Daily lists | Release 2 | planned |
 | 15 | Opening and saving a record | Release 3 | planned |
 | 17 | Extra districts and villages | Release 3 | in-progress |
+| 18 | Fingerprint login | Release 3 | in-progress |
 
 ## Already built
 
@@ -141,6 +142,19 @@ Staff add a missing district or village from settings. The customer form, the re
    - [x] Tests, then check by hand on `/admin` (AC-1 to AC-14)
 spec [0004](../specs/0004-settings-extra-places/index.md)
 code in `app/Filament/Pages/ManagePlaces.php`
+
+### 18. Fingerprint login · in-progress
+Staff at an office PC sign in at `/admin/login` with email and password, then an enrolled finger. Both are required once a finger is enrolled. Each staff member enrolls up to two fingers on their profile.
+**Done when:** on the local HTTP admin, a correct password plus a matching enrolled finger opens `/admin`, neither one alone does, and a staff member can enroll two fingers on `/admin/my-profile`.
+- [x] Design it (spec): `/architect fingerprint login`
+- [x] Build it: `/develop fingerprint login`
+   - [x] Fingerprint table, helper, and shared secret (AC-9, AC-10, AC-14)
+   - [x] Signed fingerprint login routes (AC-2, AC-3, AC-11, AC-13)
+   - [x] Login page button, Pashto status, password fallback (AC-1, AC-4, AC-5, AC-6, AC-15, AC-16)
+   - [x] Profile enroll and replace for own slots (AC-7, AC-8, AC-16)
+   - [x] Activity log and tests (AC-4, AC-8, AC-10, AC-11, AC-12)
+spec [0005](../specs/0005-fingerprint-login/index.md)
+code in `app/Http/Controllers/FingerprintLoginController.php`, `app/Livewire/FingerprintForm.php`, `tools/fingerprint-helper/`
 
 ## Deferred
 

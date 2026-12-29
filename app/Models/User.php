@@ -8,6 +8,7 @@ use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -62,6 +63,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return Attribute::make(
             set: fn (mixed $value): mixed => is_array($value) ? json_encode($value) : $value,
         );
+    }
+
+    public function fingerprints(): HasMany
+    {
+        return $this->hasMany(UserFingerprint::class);
     }
 
     public function getFilamentAvatarUrl(): ?string

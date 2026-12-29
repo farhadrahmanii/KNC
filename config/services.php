@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fingerprint' => [
+        'helper_url' => env('FINGERPRINT_HELPER_URL', 'http://127.0.0.1:17890'),
+        'helper_secret' => env('FINGERPRINT_HELPER_SECRET'),
+    ],
+
 ];

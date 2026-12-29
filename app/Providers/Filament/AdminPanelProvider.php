@@ -2,8 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Backups;
 use App\Http\Middleware\MapStoredPersianLocale;
+use App\Livewire\FingerprintForm;
 use App\Support\PlotSidebarCounts;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -19,6 +21,7 @@ use Filament\View\PanelsRenderHook;
 use Guava\FilamentKnowledgeBase\KnowledgeBasePlugin;
 use Hasnayeen\Themes\Http\Middleware\SetTheme;
 use Hasnayeen\Themes\ThemesPlugin;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -45,7 +48,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->brandLogo('/images/logo/omarzay-logo.png')
             ->darkModeBrandLogo('/images/logo/omarzay-logo-white.png')
             ->brandLogoHeight('2.25rem')
@@ -122,7 +125,8 @@ class AdminPanelProvider extends PanelProvider
                     ->setNavigationGroup('Group Profile')
                     ->setIcon('heroicon-o-user')
                     ->setSort(10)
-                    ->canAccess(fn () => auth()->check() && auth()->user()->id === 1)
+                    ->canAccess(fn () => auth()->check())
+                    ->customProfileComponents([FingerprintForm::class])
                     ->shouldRegisterNavigation(false)
                     ->shouldShowDeleteAccountForm(false)
                     ->shouldShowSanctumTokens(
@@ -146,6 +150,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::TOPBAR_START,
                 fn (): HtmlString => new HtmlString('<span class="hidden lg:block font-semibold text-gray-700 dark:text-gray-200" style="font-size:1.375rem;white-space:nowrap;">د عمرزی بڼ (ښارګوټی) د ډیټابیس سیستم ته ښه راغلاست</span>'),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): View => view('filament.fingerprint.login'),
             )
             ->navigationGroups([
                 'دپیرودونکو مدیریت',
