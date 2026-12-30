@@ -29,6 +29,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Opening and saving a record | Release 3 | planned |
 | 17 | Extra districts and villages | Release 3 | in-progress |
 | 18 | Fingerprint login | Release 3 | in-progress |
+| 19 | Customer ten fingers and finger search | Release 3 | in-progress |
 
 ## Already built
 
@@ -156,6 +157,18 @@ Staff at an office PC sign in at `/admin/login` with email and password, then an
 spec [0005](../specs/0005-fingerprint-login/index.md)
 code in `app/Http/Controllers/FingerprintLoginController.php`, `app/Livewire/FingerprintForm.php`, `tools/fingerprint-helper/`
 
+### 19. Customer ten fingers and finger search · in-progress
+Right after a customer is first saved, staff record the customer's ten fingers, one at a time, on the RealScan-G10 or the ZK9500. Staff can then find a customer by one finger. The finger pictures show on the customer details page, and one thumb prints on the sale document PDF.
+**Done when:** on an office PC, a new customer's ten fingers can be saved after create, one of those fingers finds that customer from the customers list, the sale form, and the top bar, and the pictures show on `/admin/customers/{id}`.
+- [x] Design it (spec): `/architect customer ten fingers and finger search`
+- [ ] Build it: `/develop customer ten fingers and finger search`
+   - [ ] Fingerprint table, helper capture, sync and match, save and picture routes (AC-3, AC-4, AC-14, AC-15, AC-16, AC-18, AC-20)
+   - [ ] Fingers page after create: ten slots, duplicate warning, missing mark, skip (AC-1, AC-2, AC-5, AC-6, AC-7, AC-21)
+   - [ ] Finger search from the customers list, then the sale form and the top bar (AC-9, AC-10, AC-11, AC-12, AC-19)
+   - [ ] Pictures on the details page, list badge and filter, thumb on the sale document PDF (AC-8, AC-13, AC-17)
+   - [ ] Tests, then check by hand on an office PC with a reader (AC-1 to AC-21)
+spec [0006](../specs/0006-customer-ten-fingerprints/index.md)
+
 ## Deferred
 
 Out of scope for this pass, kept so the plan stays honest.
@@ -169,6 +182,7 @@ Out of scope for this pass, kept so the plan stays honest.
 - **An index on plot creation dates**: only if the home screen is still slow on the live server after spec 0002 · from spec 0002
 - **Rename or delete an extra place**: customer rows store the name as text, so a later rename needs a rule for old records · from spec 0004
 - **Print district on sale documents**: the prints still label village as ولسوالی and do not print district · from spec 0004
+- **Limit who sees finger pictures**: every signed in staff member can see them today, because the app has no roles · from spec 0006
 
 ## Legend
 
