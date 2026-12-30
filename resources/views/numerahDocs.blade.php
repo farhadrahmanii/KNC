@@ -230,7 +230,12 @@
             <tr>
                 <td></td>
                 <td colspan="2"></td>
-                <td colspan="2"></td>
+                <td colspan="2" style="text-align:center;">
+                    @if ($thumb_image ?? null)
+                        <img src="{{ $thumb_image }}" height="90px" width="auto" />
+                        <br />د ګوتې نښه
+                    @endif
+                </td>
                 <td colspan="2" class="empty-cell"></td>
             </tr>
         </tfoot>

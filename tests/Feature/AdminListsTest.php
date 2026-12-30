@@ -102,6 +102,9 @@ class AdminListsTest extends TestCase
 
     public function test_two_customer_photos_with_the_same_name_are_kept_apart(): void
     {
+        // With fingerprints on, the form asks for ten fingers. This test is about the photos only.
+        config(['services.fingerprint.helper_secret' => null]);
+
         foreach ([30, 60] as $width) {
             Livewire::test(CreateCustomers::class)
                 ->fillForm([

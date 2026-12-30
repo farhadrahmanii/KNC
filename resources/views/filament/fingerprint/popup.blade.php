@@ -1,4 +1,5 @@
-{{-- The Alpine scope around this gives: state (waiting, success, error), message, retry(), cancel(), and press when $presses is on. --}}
+@php($id ??= 'fingerprint')
+{{-- $id names the modal, so two popups can share a page. The Alpine scope around this gives: state (waiting, success, error), message, retry(), cancel(), and press when $presses is on. --}}
 <style>
     .fingerprint-scan {
         --scan: var(--primary-500);
@@ -51,9 +52,9 @@
     }
 </style>
 
-<div wire:ignore x-on:close-modal.window="$event.detail.id === 'fingerprint' && cancel()">
+<div wire:ignore x-on:close-modal.window="$event.detail.id === @js($id) && cancel()">
     <x-filament::modal
-        id="fingerprint"
+        :id="$id"
         width="sm"
         alignment="center"
         footer-actions-alignment="center"
@@ -78,7 +79,7 @@
         </div>
 
         <x-slot name="footerActions">
-            <x-filament::button color="gray" x-on:click="$dispatch('close-modal', { id: 'fingerprint' })">
+            <x-filament::button color="gray" x-on:click="$dispatch('close-modal', { id: '{{ $id }}' })">
                 بندول
             </x-filament::button>
 

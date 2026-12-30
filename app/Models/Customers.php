@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Customers extends Model
 {
@@ -43,6 +45,11 @@ class Customers extends Model
                 $customer->saveQuietly();
             }
         });
+
+        // The database drops the fingerprint rows itself. The encrypted pictures are files, so they go here.
+        static::deleting(function (Customers $customer): void {
+            Storage::disk('local')->deleteDirectory(CustomerFingerprint::folderFor($customer->id));
+        });
     }
 
     /**
@@ -69,6 +76,11 @@ class Customers extends Model
     public function numerahas(): BelongsToMany
     {
         return $this->belongsToMany(Numeraha::class, 'customer_numerahas', 'customer_id', 'numeraha_id');
+    }
+
+    public function fingerprints(): HasMany
+    {
+        return $this->hasMany(CustomerFingerprint::class, 'customer_id');
     }
 
     /**

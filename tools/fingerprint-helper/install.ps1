@@ -31,14 +31,15 @@ Copy-Item $library, "$PSScriptRoot\lib\*.dll" $target -Force
 # The RealScan library belongs to its maker, so it is copied from this PC and not kept in the repo.
 $realScan = Get-ChildItem "${env:ProgramFiles(x86)}\Suprema\RealScan\SDK*\lib\RS_SDK_64.dll" -ErrorAction SilentlyContinue | Select-Object -Last 1
 if ($realScan) {
-    Copy-Item $realScan.FullName $target -Force
+    # RS_SDK.ini sits beside the library. Without it the reader calls a clean glass dirty and will not open.
+    Copy-Item $realScan.FullName, (Join-Path $realScan.DirectoryName 'RS_SDK.ini') $target -Force
 } else {
     Write-Host 'No RealScan SDK found, so only the ZK9500 will work.'
 }
 
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 "/out:$exe" `
     "/reference:$target\libzkfpcsharp.dll" "/reference:$target\SourceAFIS.dll" `
-    "/reference:$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\netstandard.dll" /reference:System.Configuration.dll /reference:System.Web.Extensions.dll `
+    "/reference:$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\netstandard.dll" /reference:System.Configuration.dll /reference:System.Web.Extensions.dll /reference:System.Drawing.dll `
     "$PSScriptRoot\FingerprintHelper.cs"
 if ($LASTEXITCODE -ne 0) {
     throw 'The helper did not compile.'
@@ -65,6 +66,7 @@ $escape = { param($value) [Security.SecurityElement]::Escape($value) }
 "@ | Set-Content "$exe.config" -Encoding UTF8
 
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name KncFingerprint -Value "`"$exe`""
-Start-Process $exe
+# Started through Windows itself, so the helper keeps running after this terminal is closed.
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = "`"$exe`""; CurrentDirectory = $target } | Out-Null
 
 Write-Host "Fingerprint helper is running at $ListenUrl for $($Origin -join ', ')"

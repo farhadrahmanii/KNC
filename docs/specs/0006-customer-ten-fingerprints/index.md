@@ -1,7 +1,7 @@
 # 0006. Customer ten finger registration and finger search
 
 **Date**: 2026-12-30
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

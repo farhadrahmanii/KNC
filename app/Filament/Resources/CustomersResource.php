@@ -4,17 +4,23 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CustomersResource\Pages;
 use App\Filament\Resources\CustomersResource\RelationManagers\NumerahasRelationManager;
+use App\Http\Controllers\FingerprintLoginController;
+use App\Models\CustomerFingerprint;
 use App\Models\Customers;
 use App\Support\AfghanistanPlaces;
+use App\Support\PendingCustomerFingers;
 use Awcodes\FilamentBadgeableColumn\Components\Badge;
 use Awcodes\FilamentBadgeableColumn\Components\BadgeableColumn;
 use Closure;
 use Filament\Forms\Components\Card;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\View as ViewComponent;
+use Filament\Forms\Components\ViewField;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
@@ -25,6 +31,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class CustomersResource extends Resource
 {
@@ -101,6 +108,13 @@ class CustomersResource extends Resource
                     ])->columnSpan(6),
                 ])->columns(12),
                 static::responsableSection(),
+                static::fingersSection(),
+                Section::make('د ګوتو نښې')
+                    ->collapsible()
+                    ->visibleOn('view')
+                    ->schema([
+                        ViewComponent::make('filament.resources.customers.finger-slots'),
+                    ]),
             ]);
     }
 
@@ -238,6 +252,36 @@ class CustomersResource extends Resource
         return $select;
     }
 
+    /**
+     * The ten fingers on the new customer form. They are saved together with the customer.
+     */
+    public static function fingersSection(): Section
+    {
+        return Section::make('د لسو ګوتو ثبت')
+            ->description('د پېرودونکی لس واړه ګوتې همدلته ثبت کړئ. ګوتې د فورمې سره یو ځای ثبتېږي.')
+            ->icon('heroicon-o-finger-print')
+            ->visible(fn (string $operation): bool => $operation === 'create' && FingerprintLoginController::isAvailable())
+            ->schema([
+                ViewField::make('fingers_token')
+                    ->hiddenLabel()
+                    ->view('filament.resources.customers.finger-field')
+                    ->default(fn (): string => (string) Str::uuid())
+                    ->dehydrated(false)
+                    ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                        if ($get('fingers_skip')) {
+                            return;
+                        }
+
+                        if (count(PendingCustomerFingers::all(auth()->id(), (string) $value)) < count(CustomerFingerprint::FINGERS)) {
+                            $fail('ټولې لس ګوتې ثبت کړئ. هغه ګوته چې نشته، «نشته» یې ووهئ.');
+                        }
+                    }),
+                Checkbox::make('fingers_skip')
+                    ->label('اوس د ګوتو ثبت نه شي کېدای (ریډر نشته یا خراب دی). وروسته به یې بشپړ کړم.')
+                    ->dehydrated(false),
+            ]);
+    }
+
     public static function responsableSection(): Section
     {
         return Section::make('د مسئول (خپلوان) معلومات')
@@ -286,7 +330,7 @@ class CustomersResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('numerahas'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount(['numerahas', 'fingerprints']))
             ->columns([
                 Tables\Columns\TextColumn::make('row_number')
                     ->label('نمبر')
@@ -308,6 +352,12 @@ class CustomersResource extends Resource
                             ->color('success')
                             ->visible(fn ($record) => $record->numerahas_count > 0),
                     ]),
+                Tables\Columns\TextColumn::make('fingerprints_count')
+                    ->label('ګوتې')
+                    ->badge()
+                    ->formatStateUsing(fn (?int $state): string => (int) $state.' / 10')
+                    ->color(fn (?int $state): string => $state >= 10 ? 'success' : 'warning')
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('father_name')
                     ->sortable()
                     ->label('د پلار نوم')
@@ -399,6 +449,9 @@ class CustomersResource extends Resource
 
                         return $indicators;
                     }),
+                Filter::make('unfinished_fingers')
+                    ->label('نیمګړې ګوتې')
+                    ->query(fn (Builder $query) => $query->has('fingerprints', '<', 10)),
                 Filter::make('ټول قرزداران')
                     ->query(fn (Builder $query) => $query->inDebt()),
             ])
@@ -435,6 +488,7 @@ class CustomersResource extends Resource
             'create' => Pages\CreateCustomers::route('/create'),
             'view' => Pages\ViewCustomers::route('/{record}'),
             'edit' => Pages\EditCustomers::route('/{record}/edit'),
+            'fingers' => Pages\CustomerFingers::route('/{record}/fingers'),
         ];
     }
 }

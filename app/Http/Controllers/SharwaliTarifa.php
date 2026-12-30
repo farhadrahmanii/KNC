@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerFingerprint;
 use App\Models\CustomerNumeraha;
+use App\Models\Customers;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 // use PDF;
 use Elibyy\TCPDF\Facades\TCPDF;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use PhpOffice\PhpWord\TemplateProcessor;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use TCPDF_FONTS;
@@ -149,6 +153,7 @@ class SharwaliTarifa extends Controller
         $total_price = $filament->total_price ?? '0 AFG';
         $sharwali_tarifa_price = $filament->numeraha->sharwali_tarifa_price ?? '0 AFG';
         $date = Carbon::now();
+        $thumb_image = $this->thumbImagePath($filament->customer);
 
         $pdf = new TCPDF;
 
@@ -165,6 +170,7 @@ class SharwaliTarifa extends Controller
 
         // Render Blade template into HTML with data
         $html = view('numerahDocs', compact(
+            'thumb_image',
             'numeraha_id',
             'customer_id',
             'customer_code',
@@ -200,12 +206,43 @@ class SharwaliTarifa extends Controller
             'date'
         ))->render();
 
-        // Pass the rendered HTML to TCPDF
-        $pdf::writeHTML($html, true, false, true, false, '');
+        try {
+            // Pass the rendered HTML to TCPDF
+            $pdf::writeHTML($html, true, false, true, false, '');
 
-        // Output PDF as download
-        return $pdf::Output('د نمری سند.pdf', 'D');
+            // Output PDF as download
+            return $pdf::Output('د نمری سند.pdf', 'D');
+        } finally {
+            // The thumb sits on disk unencrypted only while the PDF is built.
+            if ($thumb_image !== null) {
+                @unlink($thumb_image);
+            }
+        }
+    }
 
+    /**
+     * The right thumb, or the left one when the right is not recorded, as a PNG file TCPDF can read.
+     */
+    protected function thumbImagePath(Customers $customer): ?string
+    {
+        $thumbs = $customer->fingerprints()
+            ->whereIn('finger', [1, 6])
+            ->where('status', CustomerFingerprint::ENROLLED)
+            ->get()
+            ->keyBy('finger');
+
+        $png = ($thumbs->get(1) ?? $thumbs->get(6))?->png();
+
+        if ($png === null) {
+            return null;
+        }
+
+        $directory = storage_path('app').DIRECTORY_SEPARATOR.'tmp';
+        File::ensureDirectoryExists($directory);
+        $path = $directory.DIRECTORY_SEPARATOR.'thumb-'.Str::uuid().'.png';
+        File::put($path, $png);
+
+        return $path;
     }
 
     public function downloadsoldWord($id): BinaryFileResponse

@@ -3,10 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CustomerNumerahaResource\Pages;
+use App\Livewire\CustomerFingerSearch;
 use App\Models\CustomerNumeraha;
 use App\Models\Customers;
 use App\Models\Numeraha;
 use Filament\Forms;
+use Filament\Forms\Components\Actions\Action as FormAction;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
@@ -82,6 +84,17 @@ class CustomerNumerahaResource extends Resource
                             ->getOptionLabelUsing(fn ($value) => ($customer = Customers::find($value)) ? $customer->customer_code.' — '.$customer->name : null)
                             ->required()
                             ->dehydrated()
+                            // The finger search popup sends the matched customer here.
+                            ->extraAttributes(fn (Select $component): array => [
+                                'x-on:customer-finger-matched.window' => "\$wire.set('{$component->getStatePath()}', \$event.detail.id)",
+                            ])
+                            ->suffixAction(
+                                FormAction::make('fingerSearch')
+                                    ->label('د ګوتې له لارې لټون')
+                                    ->icon('heroicon-o-finger-print')
+                                    ->visible(fn (): bool => CustomerFingerSearch::isAvailable())
+                                    ->alpineClickHandler("\$dispatch('customer-finger-search', { mode: 'pick' })"),
+                            )
                             ->createOptionForm([
                                 Card::make()->schema([
                                     Grid::make(1)->schema([

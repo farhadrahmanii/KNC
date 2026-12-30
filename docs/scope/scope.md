@@ -162,12 +162,13 @@ Right after a customer is first saved, staff record the customer's ten fingers, 
 **Done when:** on an office PC, a new customer's ten fingers can be saved after create, one of those fingers finds that customer from the customers list, the sale form, and the top bar, and the pictures show on `/admin/customers/{id}`.
 - [x] Design it (spec): `/architect customer ten fingers and finger search`
 - [ ] Build it: `/develop customer ten fingers and finger search`
-   - [ ] Fingerprint table, helper capture, sync and match, save and picture routes (AC-3, AC-4, AC-14, AC-15, AC-16, AC-18, AC-20)
-   - [ ] Fingers page after create: ten slots, duplicate warning, missing mark, skip (AC-1, AC-2, AC-5, AC-6, AC-7, AC-21)
-   - [ ] Finger search from the customers list, then the sale form and the top bar (AC-9, AC-10, AC-11, AC-12, AC-19)
-   - [ ] Pictures on the details page, list badge and filter, thumb on the sale document PDF (AC-8, AC-13, AC-17)
+   - [x] Fingerprint table, helper capture, sync and match, save and picture routes (AC-3, AC-4, AC-14, AC-15, AC-16, AC-18, AC-20)
+   - [x] Fingers page after create: ten slots, duplicate warning, missing mark, skip (AC-1, AC-2, AC-5, AC-6, AC-7, AC-21)
+   - [x] Finger search from the customers list, then the sale form and the top bar (AC-9, AC-10, AC-11, AC-12, AC-19)
+   - [x] Pictures on the details page, list badge and filter, thumb on the sale document PDF (AC-8, AC-13, AC-17)
    - [ ] Tests, then check by hand on an office PC with a reader (AC-1 to AC-21)
 spec [0006](../specs/0006-customer-ten-fingerprints/index.md)
+code in `app/Http/Controllers/CustomerFingerprintController.php`, `app/Models/CustomerFingerprint.php`, `app/Filament/Resources/CustomersResource/Pages/CustomerFingers.php`, `app/Livewire/CustomerFingerSearch.php`, `tools/fingerprint-helper/`
 
 ## Deferred
 
